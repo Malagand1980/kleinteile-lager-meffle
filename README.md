@@ -1,12 +1,13 @@
 # Kleinteile Lager App Meffle
 
-Kopie der Lager-App Meffle (Stand Version 2.12) als Grundgerüst für ein Kleinteilelager.
-Adresse (sobald GitHub Pages an ist): https://malagand1980.github.io/kleinteile-lager-meffle/
-Die Materiallager-App liegt weiter im Repo lager-app-meffle und bleibt davon unberührt.
+App für das Kleinteilelager (Regale RK1 bis RK50): Einlagern und Auslagern in Kartons oder Stück,
+mit automatischem Anbruchkarton, Gesamtstückzahl je Artikel und Mindestbestand.
+Adresse: https://malagand1980.github.io/kleinteile-lager-meffle/
 
 - `index.html`, `manifest.webmanifest`, `sw.js`, Icons: installierbare App (PWA)
-- `apps-script/Code.gs`, `apps-script/Export.gs`: Server-Teil für die eigene Google-Tabelle
-- `PLAN.md`: Plan für den schrittweisen Umbau
+- `apps-script/Code.gs`, `apps-script/Export.gs`: Server-Teil in der Google-Tabelle „Kleinteilelager Meffle“
+- `PLAN.md`: Aufbau, Tabellenspalten und Ideen
 
-Solange in `index.html` keine `API_URL` eingetragen ist, läuft nur der Demo-Modus.
+Die Rechenregeln für Buchungen (`planBuchung_`) stehen gleich in `Code.gs` und in `index.html`
+(dort für Vorschau und Demo). Bei Änderungen beide Stellen gleich halten.
 In diesem Repository stehen keine PINs und keine Lagerdaten.

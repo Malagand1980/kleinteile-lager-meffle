@@ -1,5 +1,5 @@
 /**
- * Kleinteile Lager App Meffle – Export (Schritt 4)
+ * Kleinteile Lager App Meffle – Export
  * Fügt in der Tabelle ein Menü "Lager" hinzu. Die Dateien landen
  * im selben Drive-Ordner wie die Tabelle, mit Datum und Uhrzeit im Namen.
  * CSV: Semikolon getrennt, UTF-8 – öffnet sich direkt in deutschem Excel.
@@ -46,28 +46,16 @@ function fertig_(datei) {
 
 function exportBuchungenCsv() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Buchungen');
-  var werte = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 20).getDisplayValues();
+  var werte = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 17).getDisplayValues();
   csvSpeichern_('Buchungen', werte.filter(function (r, i) { return i === 0 || r[0] !== ''; }));
 }
 
 function exportBestandCsv() {
-  var kopf = [['Lagerplatz', 'Artikel', 'Einheit', 'Kilo', 'Lager', 'Bestand', 'Kilo gesamt', 'Stück gesamt', 'Säcke auf Anbruchpalette']];
+  var kopf = [['Lagerplatz', 'Artikel', 'Einheit', 'Stück je Karton', 'Anzahl', 'Stück']];
   var daten = [];
-  // Kilo gesamt / Stück gesamt bleiben leer, wenn beim Artikel (teilweise) nichts eingetragen ist
-  function summe(b, n) { return n && !b.ohne ? String(n).replace('.', ',') : ''; }
   getBestand().forEach(function (b) {
-    b.octabins.forEach(function (o) {
-      var je = o.kg ? String(o.kg).replace('.', ',') : '';
-      daten.push([b.platz, b.name, b.einheit, je, b.lager, o.n, o.kg ? String(Math.round(o.kg * o.n * 100) / 100).replace('.', ',') : '', '', '']);
-    });
-    if (b.menge > 0 && !b.octabins.length) daten.push([b.platz, b.name, b.einheit, '', b.lager, b.menge, summe(b, b.kg), summe(b, b.stueck), '']);
-    b.anbruchPal.forEach(function (p) {
-      var kg = String(p.kg).replace('.', ',');
-      daten.push([b.platz, b.name, 'Anbruchpalette', kg, b.lager, 1, kg, '', p.saecke]);
-    });
-    b.anbruch.forEach(function (kg) {
-      daten.push([b.platz, b.name, 'Anbruchsack', String(kg).replace('.', ','), b.lager, 1, '', '', '']);
-    });
+    b.kartons.forEach(function (k) { daten.push([b.platz, b.name, 'Karton', k.je, k.n, k.je * k.n]); });
+    b.anbruch.forEach(function (je) { daten.push([b.platz, b.name, 'Anbruchkarton', je, 1, je]); });
   });
   csvSpeichern_('Bestand', kopf.concat(daten));
 }
@@ -77,6 +65,6 @@ function exportExcel() {
   var url = 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx';
   var blob = UrlFetchApp.fetch(url, {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }
-  }).getBlob().setName('Lagerverwaltung_' + zeitstempel_() + '.xlsx');
+  }).getBlob().setName('Kleinteilelager_' + zeitstempel_() + '.xlsx');
   fertig_(exportOrdner_().createFile(blob));
 }
