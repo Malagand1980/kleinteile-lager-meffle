@@ -1,6 +1,6 @@
 # Kleinteile Lager App Meffle
 
-Kopie der Lager-App Meffle als Grundgerüst für ein Kleinteilelager.
+Kopie der Lager-App Meffle (Stand Version 2.12) als Grundgerüst für ein Kleinteilelager.
 Adresse (sobald GitHub Pages an ist): https://malagand1980.github.io/kleinteile-lager-meffle/
 Die Materiallager-App liegt weiter im Repo lager-app-meffle und bleibt davon unberührt.
 

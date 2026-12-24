@@ -46,17 +46,27 @@ function fertig_(datei) {
 
 function exportBuchungenCsv() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Buchungen');
-  var werte = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 12).getDisplayValues();
+  var werte = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 20).getDisplayValues();
   csvSpeichern_('Buchungen', werte.filter(function (r, i) { return i === 0 || r[0] !== ''; }));
 }
 
 function exportBestandCsv() {
-  var kopf = [['Lagerplatz', 'Artikel', 'Einheit', 'Kilo', 'Lager', 'Bestand']];
+  var kopf = [['Lagerplatz', 'Artikel', 'Einheit', 'Kilo', 'Lager', 'Bestand', 'Kilo gesamt', 'Stück gesamt', 'Säcke auf Anbruchpalette']];
   var daten = [];
+  // Kilo gesamt / Stück gesamt bleiben leer, wenn beim Artikel (teilweise) nichts eingetragen ist
+  function summe(b, n) { return n && !b.ohne ? String(n).replace('.', ',') : ''; }
   getBestand().forEach(function (b) {
-    if (b.menge > 0) daten.push([b.platz, b.name, b.einheit, '', b.lager, b.menge]);
+    b.octabins.forEach(function (o) {
+      var je = o.kg ? String(o.kg).replace('.', ',') : '';
+      daten.push([b.platz, b.name, b.einheit, je, b.lager, o.n, o.kg ? String(Math.round(o.kg * o.n * 100) / 100).replace('.', ',') : '', '', '']);
+    });
+    if (b.menge > 0 && !b.octabins.length) daten.push([b.platz, b.name, b.einheit, '', b.lager, b.menge, summe(b, b.kg), summe(b, b.stueck), '']);
+    b.anbruchPal.forEach(function (p) {
+      var kg = String(p.kg).replace('.', ',');
+      daten.push([b.platz, b.name, 'Anbruchpalette', kg, b.lager, 1, kg, '', p.saecke]);
+    });
     b.anbruch.forEach(function (kg) {
-      daten.push([b.platz, b.name, 'Anbruchsack', String(kg).replace('.', ','), b.lager, 1]);
+      daten.push([b.platz, b.name, 'Anbruchsack', String(kg).replace('.', ','), b.lager, 1, '', '', '']);
     });
   });
   csvSpeichern_('Bestand', kopf.concat(daten));

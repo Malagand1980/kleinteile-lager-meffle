@@ -1,8 +1,9 @@
 # Kleinteile Lager App Meffle – Plan
 
-Stand: 20.12.2026
+Stand: 24.12.2026
 
-Die Kleinteile-App ist eine 1:1-Kopie der bestehenden Lager-App Meffle (Materiallager).
+Die Kleinteile-App ist eine 1:1-Kopie der bestehenden Lager-App Meffle (Materiallager / Kartonlager),
+Stand Version 2.12. Die Kleinteile-App startet mit eigener Zählung bei Version 1.0.
 Wir bauen sie Schritt für Schritt zum Kleinteilelager um. Die Materiallager-App bleibt
 dabei unverändert und läuft weiter.
 
@@ -25,8 +26,7 @@ dabei unverändert und läuft weiter.
 - Namen geändert: Titel „Kleinteilelager“, App-Name „Kleinteile Lager Meffle“ (Kurzname „Kleinteile“).
 - Server-Adresse (`API_URL`) ist **leer**, damit nichts versehentlich ins Materiallager gebucht wird.
   Bis Schritt 1 erledigt ist, funktioniert nur „Demo ausprobieren“.
-- Code.gs und Export.gs aus dem Drive-Ordner „Lager-App Meffle“ nach `apps-script/` kopiert.
-  Bitte prüfen, ob diese Drive-Kopie dem Stand im Apps Script entspricht (Code.gs in Drive ist vom 20.12., 01:01 Uhr).
+- Code.gs und Export.gs (Stand 2.12) aus dem Repo lager-app-meffle nach `apps-script/` kopiert.
 
 ## Schritt 1 – Eigene Tabelle und eigener Server (Marcel, ca. 10 Minuten)
 
@@ -41,7 +41,7 @@ dabei unverändert und läuft weiter.
 
 ## Schritt 2 – Lagerplätze für Kleinteile
 
-Statt „Stellplatz (Paletten)“ und „Regalplatz (Farbenlager, Säcke)“ eine Lagerart mit Fächern.
+Statt der heutigen Lagerarten (Stellplätze für Paletten, Farbe/Säcke, Kartonagen) eine Lagerart mit Fächern.
 Vorschlag: Code nach dem Muster **Regal-Ebene-Fach**, z. B. `R1-2-05` (Regal 1, Ebene 2, Fach 5),
 dazu eine Bezeichnung. Offene Fragen: Wie sind die Regale/Schubladen/Kisten heute beschriftet?
 Gibt es mehrere Bereiche (z. B. Werkstatt, Ersatzteile, Verbrauchsmaterial)?
@@ -51,7 +51,7 @@ Betrifft: Reiter Lagerplätze, `platzArt_()` in Code.gs, Formular „Neu“, Bes
 ## Schritt 3 – Einheiten: Stück statt Paletten und Säcke
 
 - Einheit je Artikel: Stück (Standard), evtl. auch Packung / Karton / Meter.
-- Voller Sack / Anbruchsack mit Kilo-Feld entfällt komplett.
+- Voller Sack / Anbruchsack mit Kilo-Feld, Säcke pro Palette, Palettengewicht und Kartonagen-Blatt entfallen.
 - Menge per − / + und direkt eintippbar (bei Kleinteilen oft größere Zahlen, z. B. 250 Schrauben).
 
 Betrifft: Buchen-Reiter, `buchen()`, `bestandMap_()`, Spalte L (Kilo) in Buchungen, Bestand-Formeln.

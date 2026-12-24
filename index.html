@@ -21,9 +21,10 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); background: var(--grau); font-size: 17px; }
   header { background: #fff; color: #111; border-bottom: 4px solid #00843D; padding: 10px 14px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; }
-  header h1 { font-size: min(17px, 4.5vw); margin: 0; white-space: nowrap; }
+  header h1 { font-size: min(16px, 4vw); line-height: 1.25; margin: 0; white-space: nowrap; }
   header .appIcon { width: 92px; height: 92px; border-radius: 21px; display: block; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
   .logoGross { display: block; height: 110px; width: auto; margin: 4px auto 14px; }
+  header h1 small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; opacity: .8; }
   header .wer { font-size: 14px; opacity: .9; text-align: right; }
   header button { background: none; border: 1px solid #999; color: #111; border-radius: 6px; padding: 4px 8px; font-size: 13px; margin-top: 2px; }
   main { padding: 14px; max-width: 560px; margin: 0 auto; }
@@ -63,6 +64,8 @@
   table { width: 100%; border-collapse: collapse; font-size: 15px; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
   td.zahl { text-align: right; font-weight: 700; white-space: nowrap; }
+  @media (max-width: 340px) { td.zahl .klein { white-space: normal; } }
+  td { overflow-wrap: anywhere; }
   .gruppe { background: #e9eef5; font-weight: 700; }
   .klein { font-size: 13px; color: #556; }
   .versteckt { display: none !important; }
@@ -119,18 +122,27 @@
   .such .liste div:active, .such .liste div.hl { background: #2b3a40; }
   .klein, .such .liste small, .such .x, #laden { color: var(--text-muted); }
   .such .liste .del { color: #ff8a7a; }
+  /* Genau getroffener Lagerplatz: größer und mit gelbem Balken */
+  .such .liste div.genau { padding: 16px 12px 16px 14px; border-left: 6px solid #e0b022; background: #2b3a40; }
+  .such .liste div.genau b { font-size: 22px; font-weight: 800; }
+  #verlaufWer.gefiltert { border-color: #e0b022; box-shadow: 0 0 0 1px #e0b022; }
+  .platzKasten.genau { border-color: #e0b022; box-shadow: 0 0 0 1px #e0b022; }
+  .platzKasten.genau .gruppe td { font-size: 22px; font-weight: 800; }
   /* Erweiterungen Dez 2026 */
   .such input { padding-right: 40px; text-overflow: ellipsis; }
+  .such .suche { display: none; }
   .such .liste { position: static; margin-top: 4px; max-height: 240px; overscroll-behavior: contain; }
   .alsWer { font-size: 19px; padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; background: #1d4f7c; color: #fff; text-align: center; }
   .hinweis { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
   .hinweis.warn { color: #ffb4a8; font-weight: 600; }
   /* Tipp auf grauen Knopf geht an den Bereich dahinter, damit die App zeigen kann, was fehlt */
-  #tab-buchen .gross:disabled, #btnNeu:disabled { pointer-events: none; }
+  #tab-buchen .gross:disabled, #btnMat:disabled, #btnOrt:disabled { pointer-events: none; }
+  /* Reiter: mit Material und Lagerort sind es bis zu fünf, die müssen auf schmale Handys passen */
+  .tabs { gap: 5px; }
+  .tabs button { flex: 1 1 auto; padding: 8px 3px; min-height: 46px; line-height: 1.2; font-size: min(15px, 3.7vw); }
+  .rechnung { background: #2b353b; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 16px; font-weight: 600; }
   .pflicht { color: #ffb4a8; }
-  .maske { display: flex; align-items: center; gap: 10px; }
-  .maske span { font-size: 18px; font-weight: 700; color: var(--text-white); }
-  .maske input { flex: 1; font-size: 20px; font-weight: 700; }
+
   input.fehlt { border: 2px solid #e0533f; box-shadow: 0 0 0 2px rgba(224,83,63,.25); }
   .zweit { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px dashed #c49b2d; background: transparent; color: #f0c24b; font-size: 16px; font-weight: 600; }
   .demoBanner { background: repeating-linear-gradient(-45deg, #c49b2d 0 12px, #181d20 12px 24px); color: #fff; font-weight: 800; text-align: center; padding: 10px; border-radius: 10px; margin-bottom: 12px; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
@@ -143,6 +155,13 @@
   .stornoBtn { background: transparent; color: #ffb4a8; border: 1px solid #b85d4d; border-radius: 6px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
   .stornoBtn:disabled { opacity: .4; }
   #dialog { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .mengeWert { margin-top: 8px; font-size: 17px; font-weight: 700; }
+  .falsch { display: inline-block; margin-top: 4px; padding: 4px 8px; border: 2px solid #e0533f; border-radius: 8px; color: #ffb4a8; font-size: 14px; }
+  .mengeWert.fehlt { font-size: 14px; font-weight: 400; opacity: .75; }
+  .platzKasten { border: 2px solid #dfe5e8; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+  .platzKasten tr:last-child td { border-bottom: 0; }
+  details.summen { margin-bottom: 14px; }
+  details.summen summary { cursor: pointer; padding: 8px 4px; font-weight: 700; color: var(--text); }
   #dialog.versteckt { display: none !important; }
   .dlgBox { background: #22292d; border: 1px solid #3c464c; border-radius: 14px; padding: 18px; max-width: 480px; width: 100%; box-shadow: 0 12px 32px rgba(0,0,0,.6); }
   .dlgBox h3 { margin: 0 0 10px; font-size: 20px; }
@@ -158,7 +177,7 @@
 </head>
 <body>
 <header>
-  <h1>Kleinteilelager</h1>
+  <h1>Kleinteilelager<small id="version"></small></h1>
   <img class="appIcon" alt="Meffle" src="data:image/jpeg;base64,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">
   <div class="wer"><span id="werName"></span><br><button id="abmelden" class="versteckt">Abmelden</button></div>
 </header>
@@ -182,29 +201,41 @@
   <section id="seiteApp" class="versteckt">
     <div id="demoBanner" class="demoBanner versteckt">DEMO – wird nicht gespeichert <button type="button" id="demoEnde">Demo beenden</button></div>
     <div class="tabs">
-      <button data-tab="buchen" class="aktiv">Buchen</button>
-      <button data-tab="bestand">Bestand</button>
+      <button data-tab="bestand" class="aktiv">Bestand</button>
+      <button data-tab="buchen">Buchen</button>
       <button data-tab="verlauf">Verlauf</button>
-      <button data-tab="neu" class="versteckt" id="tabNeu">Neu</button>
+      <button data-tab="material" class="versteckt" id="tabMaterial">Neuer<br>Artikel</button>
+      <button data-tab="lagerort" class="versteckt" id="tabLagerort">Neuer<br>Lagerort</button>
     </div>
 
-    <div id="tab-buchen">
+    <div id="tab-buchen" class="versteckt">
       <div class="karte">
         <div class="alsWer">Du buchst als <b id="alsName"></b></div>
         <label>Lagerplatz</label>
-        <div class="such" id="suchPlatz"><input placeholder="Lagerplatz suchen, z. B. A1" autocomplete="off"><button class="x" type="button">×</button><div class="liste"></div></div>
+        <div class="such" id="suchPlatz"><input placeholder="Lagerplatz suchen" autocomplete="off"><button class="x" type="button">×</button><div class="liste"></div></div>
         <div class="hinweis" id="hinPlatz">Bitte aus der Liste wählen</div>
 
         <label>Artikel</label>
         <div class="such" id="suchArtikel"><input placeholder="Bezeichnung oder Materialnummer" autocomplete="off"><button class="x" type="button">×</button><div class="liste"></div></div>
         <div class="hinweis" id="hinArtikel">Bitte aus der Liste wählen</div>
 
-        <label for="menge">Menge</label>
+        <div id="palBox" class="versteckt">
+          <div class="wahl"><button type="button" id="palVoll" class="aktiv">Volle Palette</button><button type="button" id="palAnbruch">Einzelne Säcke</button></div>
+        </div>
+        <label for="menge" id="mengeLabel">Menge</label>
         <div class="menge">
           <button type="button" id="minus">−</button>
           <input id="menge" type="number" inputmode="numeric" min="1" step="1" value="1">
           <button type="button" id="plus">+</button>
           <span class="einheit" id="einheit">Palette</span>
+        </div>
+        <div class="mengeWert versteckt" id="mengeWert"></div>
+        <div id="palChips" class="chips"></div>
+        <div id="oktBox" class="versteckt">
+          <label for="oktKg">Gewicht pro Octabin in kg <span class="klein">(freiwillig)</span></label>
+          <input id="oktKg" inputmode="decimal" autocomplete="off" placeholder="z. B. 1000">
+          <div class="hinweis warn versteckt" id="hinOkt"></div>
+          <div id="oktChips" class="chips"></div>
         </div>
         <div class="hinweis warn versteckt" id="hinMenge"></div>
         <div id="anbruchBox" class="versteckt">
@@ -218,9 +249,6 @@
             <div id="kgChips" class="chips"></div>
           </div>
         </div>
-        <label for="verwendung">Wofür? <span class="klein">(beim Auslagern Pflicht)</span></label>
-        <div class="maske" id="verwMaske"><span>Maschine</span><input id="verwendung" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="z. B. 13"></div>
-        <div class="hinweis warn versteckt" id="hinVerw">Bitte Maschinenzahl eingeben</div>
         <div class="info versteckt" id="aktBestand"></div>
       </div>
 
@@ -229,41 +257,83 @@
       <button class="gross anf versteckt" id="btnAnf" disabled>Anfangsbestand erfassen</button>
     </div>
 
-    <div id="tab-bestand" class="versteckt">
+    <div id="tab-bestand">
       <div class="karte">
         <div class="such"><input id="bestandSuche" placeholder="Suchen: Lagerplatz, Artikel, Nummer" autocomplete="off"><button class="x" type="button" id="bestandX">×</button></div>
         <div class="wahl" id="bestandFilter"><button type="button" data-f="alle" class="aktiv">Alle</button><button type="button" data-f="belegt">Nur belegt</button><button type="button" data-f="frei">Nur frei</button></div>
-        <div id="bestandListe" style="margin-top:10px"></div>
+        <div id="bestandListe" style="margin-top:10px"><p class="klein">Lade …</p></div>
       </div>
     </div>
 
     <div id="tab-verlauf" class="versteckt">
       <div class="karte">
-        <div class="klein" style="margin-bottom:8px">Die letzten 20 Buchungen aller Mitarbeiter</div>
+        <label for="verlaufWer" style="margin-top:0">Buchungen von</label>
+        <select id="verlaufWer"><option value="">Alle</option></select>
+        <div class="klein" id="verlaufText" style="margin:8px 0">Die letzten 20 Buchungen aller Mitarbeiter</div>
         <div id="verlaufListe"></div>
       </div>
     </div>
 
-    <div id="tab-neu" class="versteckt">
+    <div id="tab-material" class="versteckt">
       <div class="karte">
-        <label for="neuTyp">Was möchtest du anlegen?</label>
-        <select id="neuTyp"><option value="Artikel">Artikel / Material</option><option value="Lagerplatz">Lagerplatz</option></select>
-        <label for="neuCode" id="neuCodeLabel">Artikel (Bezeichnung / Materialnummer) <span class="pflicht">*</span></label>
-        <input id="neuCode" autocomplete="off" placeholder="z. B. Terluran GP35 rot">
-        <div id="neuBezBox" class="versteckt">
-          <label for="neuBez">Bezeichnung <span class="pflicht">*</span></label>
-          <input id="neuBez" autocomplete="off" placeholder="z. B. Außen 4">
+        <h2 style="margin:0" id="matTitel">Artikel anlegen</h2>
+        <label>Was möchtest du anlegen?</label>
+        <div class="wahl" id="matTyp" style="margin-top:0"><button type="button" data-t="Material" class="aktiv">Material</button><button type="button" data-t="Kartonagen">Kartonagen</button></div>
+        <div id="matVerpBox">
+          <label for="matVerp">Verpackung <span class="pflicht">*</span></label>
+          <select id="matVerp"></select>
         </div>
-        <label for="neuLager">Gebinde</label>
-        <select id="neuLager"><option value="Lager">Palettenware</option><option value="Farbenlager">Einzelsäcke</option></select>
-        <div id="neuSackBox" class="versteckt">
-          <label for="neuSack">Sackgewicht in kg <span class="pflicht">*</span></label>
-          <input id="neuSack" inputmode="decimal" autocomplete="off" value="25" placeholder="z. B. 25">
+        <div class="hinweis" id="matVerpHinweis"></div>
+        <label for="matName">Artikel (Bezeichnung / <span id="matNameZusatz">Materialnummer</span>) <span class="pflicht">*</span></label>
+        <input id="matName" autocomplete="off" maxlength="80" placeholder="Name des Materials">
+        <div class="hinweis warn versteckt" id="matNameHinweis"></div>
+        <div id="matSackBox">
+          <label for="matSack">Sackgewicht in kg <span class="pflicht">*</span></label>
+          <input id="matSack" inputmode="decimal" autocomplete="off" placeholder="z. B. 25">
         </div>
-        <div class="hinweis warn versteckt" id="neuHinweis"></div>
+        <div id="matAnzahlBox">
+          <label for="matAnzahl" id="matAnzahlLabel">Säcke pro Palette</label>
+          <input id="matAnzahl" inputmode="numeric" autocomplete="off" placeholder="z. B. 54">
+          <div class="hinweis" id="matAnzahlHinweis">Eins von beiden genügt, das andere rechnet die App aus.</div>
+        </div>
+        <div id="matGewichtBox">
+          <label for="matGewicht" id="matGewichtLabel">Gewicht der Palette in kg</label>
+          <input id="matGewicht" inputmode="decimal" autocomplete="off" placeholder="z. B. 1350">
+        </div>
+        <div class="rechnung versteckt" id="matRechnung"></div>
+        <div class="hinweis warn versteckt" id="matHinweis"></div>
+        <button class="gross primär" id="btnMat" disabled>Anlegen</button>
+        <button class="zweit versteckt" id="matAbbruch" type="button">Abbrechen, doch nicht ändern</button>
         <p class="klein"><span class="pflicht">*</span> Pflichtfeld</p>
-        <button class="gross primär" id="btnNeu" disabled>Anlegen</button>
-        <p class="klein">Neue Einträge stehen sofort in den Auswahllisten. Ändern oder deaktivieren geht in der Tabelle (Spalte „Aktiv“ auf „nein“).</p>
+      </div>
+      <div class="karte">
+        <h2 style="margin:0 0 10px">Vorhandene Artikel</h2>
+        <div class="such"><input id="matSuche" placeholder="Artikel suchen" autocomplete="off"></div>
+        <button class="zweit versteckt" id="matNurOffene" type="button"></button>
+        <div id="matListe" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div id="tab-lagerort" class="versteckt">
+      <div class="karte">
+        <h2 style="margin:0" id="ortTitel">Lagerort anlegen</h2>
+        <label for="ortCode">Lagerplatz <span class="pflicht">*</span></label>
+        <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. 6">
+        <div class="hinweis warn versteckt" id="ortHinweis"></div>
+        <label for="ortBez">Beschreibung <span class="klein">(freiwillig)</span></label>
+        <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. Moser innen">
+        <div class="hinweis" id="ortVorschau">Steht später in Klammern hinter dem Platz.</div>
+        <label for="ortArt">Was wird dort gelagert?</label>
+        <select id="ortArt"><option value="Lager">Material oder Kartonagen</option><option value="Farbenlager">Einzelsäcke (Farbe)</option></select>
+        <div class="hinweis versteckt" id="ortArtHinweis"></div>
+        <button class="gross primär" id="btnOrt" disabled>Anlegen</button>
+        <button class="zweit versteckt" id="ortAbbruch" type="button">Abbrechen, doch nicht ändern</button>
+        <p class="klein"><span class="pflicht">*</span> Pflichtfeld. Deaktivieren geht in der Tabelle (Spalte „Aktiv“ auf „nein“).</p>
+      </div>
+      <div class="karte">
+        <h2 style="margin:0 0 10px">Vorhandene Lagerorte</h2>
+        <div class="such"><input id="ortSuche" placeholder="Platz oder Beschreibung suchen" autocomplete="off"></div>
+        <div id="ortListe" style="margin-top:10px"></div>
       </div>
     </div>
   </section>
@@ -336,15 +406,24 @@
   }
 
   // ---------- Zustand ----------
-  var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', neuVersuch: false, artikelZuerst: false };
+  var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', matVersuch: false, matTyp: 'Material', matAlt: null, matRechnet: '', ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: {} };
   var SPEICHER = 'kleinteileMeffle.v1';
+  // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
+  var APP_VERSION = '1.0';
 
   function einh(n, e) {
     if (Math.abs(Number(n)) === 1) return e;
-    return e === 'Palette' ? 'Paletten' : e === 'Anbruchsack' ? 'Anbruchsäcke' : e;
+    return e === 'Palette' ? 'Paletten' : e === 'Octabin' ? 'Octabins' : e === 'Anbruchsack' ? 'Anbruchsäcke' : e === 'Anbruchpalette' ? 'Anbruchpaletten' : e;
   }
   function kgText(k) { return String(k).replace('.', ',') + ' kg'; }
-  function zahl(v) { return Number(String(v == null ? '' : v).trim().replace(',', '.')); }
+  /** Zahl lesen: "12,5", "12.5" und mit Tausenderpunkt "1.350" oder "1.350,5". */
+  function zahl(v) {
+    var t = String(v == null ? '' : v).trim();
+    if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
+    return Number(t.replace(',', '.'));
+  }
+  function kgSchoen(k) { return Number(k).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' kg'; }
+  function rund(n) { return Math.round(n * 100) / 100; }
   function $(id) { return document.getElementById(id); }
   function zeigen(el, ja) { el.classList.toggle('versteckt', !ja); }
   function esc(s) {
@@ -374,9 +453,20 @@
     toastTimer = setTimeout(function () { t.style.display = 'none'; }, ok ? 3000 : 5000);
   }
 
+  /** Einmaliges Fenster nach einem Update; nicht beim allerersten Öffnen auf einem Handy. */
+  function neueVersionMelden(warSchonDa) {
+    var alt = null;
+    try { alt = localStorage.getItem(SPEICHER + '.version'); localStorage.setItem(SPEICHER + '.version', APP_VERSION); } catch (e) { return; }
+    if (alt !== APP_VERSION && (alt || warSchonDa)) neueVersionFenster();
+  }
+  function neueVersionFenster() {
+    dialog('Neue Version ' + APP_VERSION, 'Eine neue Version wurde von Marcel hochgeladen.', '', 'OK', '', true);
+  }
+
   // ---------- Bestätigungs-Dialog ----------
   var dlgFertig = null;
-  function dialog(titel, text, warnung, okText, okKlasse) {
+  function dialog(titel, text, warnung, okText, okKlasse, nurOk) {
+    zeigen($('dlgAb'), !nurOk);
     $('dlgTitel').textContent = titel;
     $('dlgText').textContent = text;
     $('dlgWarn').textContent = warnung || '';
@@ -391,91 +481,376 @@
     if (dlgFertig) { var f = dlgFertig; dlgFertig = null; f(ja); }
   }
 
+  // ---------- Zurücktaste am Handy ----------
+  // Der Browser meldet die Zurücktaste an den "CloseWatcher". Er gilt nur für einen Druck, danach kommt ein neuer.
+  // Bewusst ohne Einträge im Verlauf (history), sonst darf sich die App nicht mehr selbst schließen.
+  var waechter = null;
+  function waechterAn() {
+    if (waechter || !TOUCH || !window.CloseWatcher) return;
+    waechter = new CloseWatcher();
+    waechter.onclose = function () { waechter = null; waechterAn(); zurueck(); };
+  }
+  function zurueck() {
+    if (dlgFertig) { dialogZu(false); return; }
+    if ([feldPlatz, feldArtikel].some(function (f) { return f && f.zurueck(); })) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly) { a.blur(); return; }   // Tastatur zu
+    dialog('App schließen?', 'Möchtest du die App wirklich schließen?', '', 'Schließen', 'aus').then(function (ja) {
+      if (!ja) return;
+      window.close();
+      // Falls der Browser das Schließen nicht erlaubt: nächster Druck auf Zurück geht ohne Nachfrage durch
+      setTimeout(function () {
+        if (waechter) { waechter.destroy(); waechter = null; }
+        meldung('Zum Schließen jetzt noch einmal die Zurücktaste drücken.', true);
+      }, 400);
+    });
+  }
+
+  // ---------- Verpackungsarten (Reihenfolge = Auswahlliste) ----------
+  var VERPACKUNG = {
+    'Säcke auf Palette': { lager: 'Lager', einheit: 'Palette', platz: 'Palettenplatz', beispiel: 'z. B. ADSTIF' },
+    'Octabin': { lager: 'Lager', einheit: 'Octabin', platz: 'Palettenplatz', beispiel: 'z. B. Dafnelen CR09' },
+    'Kartonagen': { lager: 'Verpackung', einheit: 'Palette', platz: 'Palettenplatz', beispiel: 'z. B. Karton 600x400x350' },
+    'Einzelsäcke': { lager: 'Farbenlager', einheit: 'Sack', anzeige: 'Einzelsäcke (Farbe)', platz: 'Platz im Farbregal', beispiel: 'z. B. Farbkennung' }
+  };
+
+  /** Kilo pro Palette/Octabin oder Stück pro Palette (Kartonagen). 0 = nicht eingetragen oder Einzelsäcke. */
+  function proEinheit(a) {
+    if (!a || a.einheit === 'Sack') return 0;
+    return (a.verpackung === 'Kartonagen' ? a.saecke : a.gewicht) || 0;
+  }
+  /** z. B. "2.700 kg" oder "6.000 Stück" bei Kartonagen, leer bei 0. */
+  function wertText(a, n) { return !n ? '' : a && a.verpackung === 'Kartonagen' ? stueckText(n) : kgSchoen(n); }
+  /** Kilo der Anbruchpaletten eines Bestandseintrags. */
+  function anbruchKg(b) { return rund(b.anbruchPal.reduce(function (s, p) { return s + p.kg; }, 0)); }
+  /** Alles zusammen: volle Paletten und Anbruchpaletten. */
+  function gesamtWert(b) { return rund(wertVon(b) + anbruchKg(b)); }
+  /** "1 Sack", "10 Säcke", mit wem=true "10 Säcken". */
+  function saeckeText(n, wem) { return n + (n === 1 ? ' Sack' : wem ? ' Säcken' : ' Säcke'); }
+  /** z. B. "1 Anbruchpalette (10 Säcke)" oder "2 Anbruchpaletten (44 + 10 Säcke)", leer ohne. */
+  function anbruchPalText(b) {
+    var l = b.anbruchPal;
+    if (!l.length) return '';
+    return l.length + ' ' + einh(l.length, 'Anbruchpalette') + ' (' + (l.length === 1 ? saeckeText(l[0].saecke) : l.map(function (p) { return p.saecke; }).join(' + ') + ' Säcke') + ')';
+  }
+  /** Kilo bzw. Stück der vollen Einheiten eines Bestandseintrags. */
+  function wertVon(b) { return b.kg || b.stueck || 0; }
+  /** Bei Material sagen, wenn bei Paletten das Gewicht fehlt. Die Stückzahl der Kartonagen ist freiwillig. */
+  function ohneText(a, b) {
+    if (!b.ohne || (a && a.verpackung === 'Kartonagen')) return '';
+    return b.ohne < b.menge ? 'davon ' + b.ohne + ' ohne Gewicht' : 'ohne Gewicht';
+  }
+  function artikelVon(nr) { return S.stamm.artikel.filter(function (x) { return x.nr === nr; })[0]; }
+  /** Kilo bzw. Stück, die beim Auslagern von m Paletten abgehen (Anteil an dem, was dort liegt). */
+  function abgang(e, m) { return e.ohne || !e.menge ? 0 : m === e.menge ? wertVon(e) : rund(wertVon(e) * m / e.menge); }
+
+  /**
+   * Einzelne Säcke auslagern: welche Paletten dafür ab- und angebrochen werden.
+   * Passt eine Anbruchpalette genau, wird sie genommen. Sonst zuerst von den Anbruchpaletten (kleinste zuerst),
+   * dann wird eine volle Palette angebrochen; der Rest bleibt als Anbruchpalette stehen.
+   * e = { menge, kg, anbruchPal }: volle Paletten, deren Kilo, Anbruchpaletten [{ saecke, kg }]
+   * Ergebnis: { raus: [{ voll, saecke, kg }], rest: { saecke, kg } oder null, kg, genau, voll } oder { fehler }
+   */
+  function entnahme(e, n, proPalette) {
+    var genau = e.anbruchPal.filter(function (p) { return p.saecke === n; })[0];
+    if (genau) return { raus: [{ voll: false, saecke: n, kg: genau.kg }], rest: null, kg: genau.kg, genau: true, voll: false };
+    if (proPalette && n >= proPalette) return { fehler: 'Eine volle Palette hat ' + proPalette + ' Säcke. Volle Paletten bitte über „Volle Palette“ auslagern.' };
+    var da = e.anbruchPal.reduce(function (s, p) { return s + p.saecke; }, 0);
+    if (n > da && e.menge > 0 && !(proPalette && e.kg)) return { fehler: 'Bei diesem Artikel fehlt noch, wie viele Säcke auf einer Palette sind. Bitte zuerst beim Artikel eintragen.' };
+    if (n > da + e.menge * proPalette) return { fehler: da ? 'Dort sind nur ' + da + (da === 1 ? ' Sack.' : ' Säcke.') : 'Davon liegt dort nichts.' };
+    var raus = [], rest = null, offen = n, angebrochen = false;
+    e.anbruchPal.slice().sort(function (x, y) { return x.saecke - y.saecke || x.kg - y.kg; }).forEach(function (p) {
+      if (offen > 0) nimm(p.saecke, p.kg, false);
+    });
+    if (offen > 0) { angebrochen = true; nimm(proPalette, rund(e.kg / e.menge), true); }
+    function nimm(saecke, kg, voll) {
+      raus.push({ voll: voll, saecke: saecke, kg: kg });
+      if (saecke > offen) rest = { saecke: saecke - offen, kg: rund(kg * (saecke - offen) / saecke) };
+      offen = Math.max(0, offen - saecke);
+    }
+    var summe = raus.reduce(function (s, p) { return s + p.kg; }, 0) - (rest ? rest.kg : 0);
+    return { raus: raus, rest: rest, kg: rund(summe), genau: false, voll: angebrochen };
+  }
+
+  /**
+   * Einzelne Säcke einlagern: zuerst Anbruchpaletten auffüllen (die vollste zuerst), volle werden zur vollen Palette,
+   * der Rest wird eine neue Anbruchpalette. Ohne Säcke pro Palette lässt sich nichts auffüllen.
+   * Ergebnis: { weg: [{ saecke, kg }] bisherige Anbruchpaletten, voll, vollKg: neue volle Paletten, rest: { saecke, kg } oder null }
+   */
+  function zugang(e, n, proPalette, sackKg) {
+    var offen = n, weg = [], voll = 0, vollKg = 0, rest = null;
+    e.anbruchPal.filter(function (p) { return p.saecke < proPalette; })
+      .sort(function (x, y) { return y.saecke - x.saecke || y.kg - x.kg; }).forEach(function (p) {
+        if (!offen) return;
+        var dazu = Math.min(offen, proPalette - p.saecke), kg = p.kg + dazu * sackKg;
+        weg.push(p);
+        offen -= dazu;
+        if (p.saecke + dazu === proPalette) { voll++; vollKg += kg; } else rest = { saecke: p.saecke + dazu, kg: rund(kg) };
+      });
+    if (proPalette && offen >= proPalette) {
+      var ganze = Math.floor(offen / proPalette);
+      voll += ganze;
+      vollKg += ganze * proPalette * sackKg;
+      offen -= ganze * proPalette;
+    }
+    if (offen) rest = { saecke: offen, kg: rund(offen * sackKg) };
+    return { weg: weg, voll: voll, vollKg: rund(vollKg), rest: rest };
+  }
+
+  /** Darf Ware dieser Art auf so einen Platz? In die Farbregale nur Einzelsäcke; Material und Kartonagen nie zusammen, siehe andereArt. */
+  function platzPasst(platzLager, artLager) {
+    return platzLager === artLager || (platzLager === 'Lager' && artLager === 'Verpackung');
+  }
+  /** Material und Kartonagen nie zusammen auf einem Platz: Text, was dort im Weg steht, sonst leer. */
+  function andereArt(bestand, code, artLager) {
+    var da = bestand.filter(function (b) { return b.platz === code; });
+    if (!da.length || da.some(function (b) { return b.lager === artLager; })) return '';
+    return 'Auf ' + code + (da[0].lager === 'Verpackung' ? ' stehen Kartonagen. Material' : ' steht Material. Kartonagen')
+      + (artLager === 'Verpackung' ? ' gehen' : ' geht') + ' dort erst, wenn der Platz leer ist.';
+  }
+
   // ---------- Demo-Modus: Beispieldaten nur im Speicher dieses Handys ----------
   var DEMO = (function () {
-    var plaetze = [
-      { code: 'A1', name: 'Moser Außen', lager: 'Lager' }, { code: 'A2', name: 'Moser Außen', lager: 'Lager' },
-      { code: 'A3', name: 'Moser Außen', lager: 'Lager' }, { code: 'B1', name: 'Moser innen', lager: 'Lager' },
-      { code: 'D1', name: 'Regale bei Silos', lager: 'Farbenlager' }, { code: 'D2', name: 'Regale bei Silos', lager: 'Farbenlager' }
-    ];
+    var plaetze = [];
+    [['', 'Material', 'Lager'], ['B', 'Verpackung', 'Lager'], ['HR', 'Farbe', 'Farbenlager']].forEach(function (x) {
+      for (var i = 1; i <= 50; i++) plaetze.push({ code: x[0] + i, name: x[1], lager: x[2] });
+    });
+    function material(name, verp, sackKg, saecke, gewicht) {
+      var v = VERPACKUNG[verp] || { lager: '', einheit: '' };
+      return { nr: name, name: name, lager: v.lager, einheit: v.einheit, verpackung: verp,
+        sackKg: sackKg || 0, saecke: saecke || 0, gewicht: gewicht || 0 };
+    }
     var artikel = [
-      { nr: 'Adstif', name: 'Adstif', lager: 'Lager', einheit: 'Palette', sackKg: 0 },
-      { nr: 'Terluran schwarz', name: 'Terluran schwarz', lager: 'Lager', einheit: 'Palette', sackKg: 0 },
-      { nr: 'Tatren', name: 'Tatren', lager: 'Lager', einheit: 'Palette', sackKg: 0 },
-      { nr: 'PP schwarz 9005', name: 'PP schwarz 9005', lager: 'Farbenlager', einheit: 'Sack', sackKg: 25 }
+      material('ADSTIF', 'Säcke auf Palette', 25, 54, 1350),
+      material('Terluran schwarz', 'Säcke auf Palette', 25, 40, 1000),
+      material('Beispiel Octabin', 'Octabin', 0, 0, 1000),
+      material('Karton 600x400x350', 'Kartonagen', 0, 300),
+      material('PP schwarz 9005', 'Einzelsäcke', 25)
     ];
     var b = [];
     function jetzt() { var d = new Date(); return d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE').slice(0, 8); }
-    function neu(wer, aktion, platz, nr, menge, einheit, verw, kg) {
+    /** wert = Kilo bzw. Stück dieser Buchung mit Vorzeichen, '' = nicht bekannt. Ohne Angabe: nach dem Artikel. saecke nur bei Anbruchpaletten. */
+    function neu(wer, aktion, platz, nr, menge, einheit, verw, kg, wert, saecke) {
+      if (wert === undefined) wert = proEinheit(art(nr)) ? menge * proEinheit(art(nr)) * (aktion === 'Auslagern' ? -1 : 1) : '';
       var p = plaetze.filter(function (x) { return x.code === platz; })[0];
       b.push({ zeile: b.length + 2, zeit: jetzt(), wer: wer, aktion: aktion, lager: p.lager, platz: platz, nr: nr, name: nr,
-        menge: menge, einheit: einheit, verw: verw || '', kg: kg || '', stornoVon: '', stornoAm: '', stornoZu: '' });
+        menge: menge, einheit: einheit, verw: verw || '', kg: kg || '', wert: wert, saecke: saecke || '', stornoVon: '', stornoAm: '', stornoZu: '' });
       return b[b.length - 1];
     }
-    neu('Stanley', 'Anfangsbestand', 'A1', 'Adstif', 30, 'Palette');
-    neu('Stanley', 'Auslagern', 'A1', 'Adstif', 2, 'Palette', 'Maschine 25');
-    neu('Ufuk', 'Einlagern', 'A2', 'Terluran schwarz', 4, 'Palette');
-    neu('Ufuk', 'Einlagern', 'D1', 'PP schwarz 9005', 6, 'Sack');
-    neu('Ufuk', 'Einlagern', 'D1', 'PP schwarz 9005', 1, 'Anbruchsack', '', 12.5);
-    function key(r) { return r.platz + '|' + r.nr + '|' + (r.einheit === 'Anbruchsack' ? 'anbruch|' + r.kg : 'voll|'); }
+    neu('Stanley', 'Anfangsbestand', '1', 'ADSTIF', 30, 'Palette');
+    neu('Stanley', 'Auslagern', '1', 'ADSTIF', 2, 'Palette');
+    neu('Ufuk', 'Einlagern', '2', 'Terluran schwarz', 4, 'Palette');
+    neu('Ufuk', 'Einlagern', '6', 'Terluran schwarz', 1, 'Anbruchpalette', '', 250, 250, 10);
+    neu('Ufuk', 'Einlagern', 'B1', 'Karton 600x400x350', 11, 'Palette');
+    neu('Ufuk', 'Einlagern', 'B2', 'Karton 600x400x350', 9, 'Palette');
+    neu('Ufuk', 'Einlagern', 'HR1', 'PP schwarz 9005', 6, 'Sack');
+    neu('Ufuk', 'Einlagern', 'HR1', 'PP schwarz 9005', 1, 'Anbruchsack', '', 12.5);
+    function key(r) { return r.platz + '|' + r.nr + '|' + (r.einheit === 'Anbruchsack' ? 'anbruch|' + r.kg : r.einheit === 'Anbruchpalette' ? 'anbruchpalette|' + r.kg + '|' + r.saecke : 'voll|' + (r.einheit === 'Octabin' ? r.kg || art(r.nr).gewicht || '' : '')); }
     function map() {
       var m = {};
       b.forEach(function (r) { m[key(r)] = (m[key(r)] || 0) + (r.aktion === 'Auslagern' ? -r.menge : r.menge); });
       return m;
     }
     function art(nr) { return artikel.filter(function (a) { return a.nr === nr; })[0]; }
+    /** Kilo bzw. Stück eines Artikels auf einem Platz: { n, wert, ohne }, gleich gerechnet wie wertMap_ auf dem Server. */
+    function werte(platz, nr) {
+      var pro = proEinheit(art(nr)), e = { n: 0, wert: 0, ohne: 0 }, nWert = 0;
+      b.forEach(function (r) {
+        if (r.platz !== platz || r.nr !== nr || r.einheit === 'Sack' || r.einheit.indexOf('Anbruch') === 0) return;
+        var m = r.aktion === 'Auslagern' ? -r.menge : r.menge, w = r.wert === '' && pro ? m * pro : r.wert;
+        e.n += m;
+        if (w !== '') { e.wert += w; nWert += m; }
+      });
+      e.ohne = Math.min(Math.max(e.n - nWert, 0), Math.max(e.n, 0));
+      if (nWert > e.n && e.n > 0) e.wert = e.wert * e.n / nWert;
+      e.wert = rund(e.wert);
+      return e;
+    }
+    /** Zusammengehörige Zeilen [menge, einheit, kg, wert, saecke]; einzeln = Zahl der einzelnen Säcke, 0 = normale Zeile. */
+    function gruppe(aktion, platz, nr, teile, einzeln) {
+      var erste = null;
+      teile.forEach(function (t) {
+        var z = neu('Demo', aktion, platz, nr, t[0], t[1], '', t[2], t[3], t[4]);
+        if (erste) z.zu = erste.zeile; else { erste = z; z.einzeln = einzeln; }
+      });
+      return erste;
+    }
+    function nachtragen(nr, pro) {
+      if (pro) b.forEach(function (r) { if (r.nr === nr && r.wert === '' && r.einheit.indexOf('Anbruch') < 0 && r.einheit !== 'Sack') { if (r.einheit === 'Octabin') r.kg = pro; r.wert = rund((r.aktion === 'Auslagern' ? -r.menge : r.menge) * pro); } });
+    }
     return {
-      getStammdaten: function () { return { plaetze: plaetze.slice(), artikel: artikel.slice(), mitarbeiter: ['Demo'] }; },
-      login: function () { return { name: 'Demo', darfAnfangsbestand: true, darfStammdaten: true, darfEinlagern: true, darfAuslagern: true, admin: true }; },
-      getVerwendungen: function () { return ['Maschine 25', 'Maschine 12', 'Mischerei']; },
+      getStammdaten: function () { return { plaetze: plaetze.map(function (p) { return { code: p.code, name: p.name, lager: p.lager }; }), artikel: artikel.slice(), mitarbeiter: ['Demo'] }; },
+      login: function () { return { name: 'Demo', darfAnfangsbestand: true, darfStammdaten: true, darfMaterial: true, darfEinlagern: true, darfAuslagern: true, admin: true }; },
       getBestand: function () {
         var m = map(), l = {};
         Object.keys(m).forEach(function (k) {
           if (m[k] <= 0) return;
           var t = k.split('|'), id = t[0] + '|' + t[1], a = art(t[1]);
-          var e = l[id] || (l[id] = { platz: t[0], nr: t[1], name: t[1], lager: a.lager, einheit: a.einheit, menge: 0, anbruch: [] });
-          if (t[2] === 'anbruch') { for (var i = 0; i < m[k]; i++) e.anbruch.push(Number(t[3])); } else e.menge += m[k];
+          var e = l[id] || (l[id] = { platz: t[0], nr: t[1], name: t[1], lager: a.lager, einheit: a.einheit, menge: 0, anbruch: [], anbruchPal: [], octabins: [], kg: 0, stueck: 0, ohne: 0 });
+          if (t[2] === 'anbruch') { for (var i = 0; i < m[k]; i++) e.anbruch.push(Number(t[3])); } else if (t[2] === 'anbruchpalette') {
+            for (var j = 0; j < m[k]; j++) e.anbruchPal.push({ saecke: Number(t[4]), kg: Number(t[3]) });
+            e.anbruchPal.sort(function (x, y) { return y.saecke - x.saecke || y.kg - x.kg; });
+          } else if (e.einheit === 'Octabin') {
+            var je = Number(t[3]) || 0;
+            e.menge += m[k];
+            e.octabins.push({ kg: je, n: m[k] });
+            e.octabins.sort(function (x, y) { return y.kg - x.kg; });
+            e.kg = rund(e.kg + je * m[k]);
+            if (!je) e.ohne += m[k];
+          } else {
+            var w = werte(t[0], t[1]);
+            e.menge += m[k];
+            e[a.verpackung === 'Kartonagen' ? 'stueck' : 'kg'] = w.wert;
+            e.ohne = w.ohne;
+          }
         });
         return Object.keys(l).map(function (k) { return l[k]; });
       },
-      getLetzteBuchungen: function (n) { return b.slice(-n).reverse().map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; c.kg = r.kg === '' ? '' : String(r.kg).replace('.', ','); return c; }); },
+      getVerlaufNamen: function () {
+        return b.map(function (r) { return r.wer; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).sort(function (x, y) { return x.localeCompare(y, 'de'); });
+      },
+      getLetzteBuchungen: function (n, wer) { return b.filter(function (r) { return !r.zu && (!wer || r.wer === wer); }).slice(-n).reverse().map(function (r) { var c = {}; for (var k in r) c[k] = r[k];
+        if (r.einzeln) { c.menge = r.einzeln; c.einheit = Math.abs(r.einzeln) === 1 ? 'Sack' : 'Säcke'; c.saecke = ''; }
+        b.forEach(function (x) {
+          if (x.zu !== r.zeile) return;
+          c.wert = rund(Number(c.wert) + Number(x.wert));
+          if (r.aktion === 'Anfangsbestand') { c.weg = c.weg || {}; c.weg[x.einheit] = (c.weg[x.einheit] || 0) - x.menge; }
+        });
+ c.kg = r.kg === '' || r.einheit !== 'Anbruchsack' ? '' : String(r.kg).replace('.', ','); c[art(r.nr).verpackung === 'Kartonagen' ? 'stueckGes' : 'kgGes'] = c.wert; return c; }); },
       buchen: function (d) {
         var a = art(d.nr), an = !!d.anbruch, kg = an ? zahl(d.kg) : '';
-        if (d.aktion === 'Auslagern' && !String(d.verwendung || '').trim()) throw new Error('Bitte beim Auslagern eintragen, wofür.');
+        var imWeg = d.aktion === 'Auslagern' ? '' : andereArt(DEMO.getBestand(), d.platz, a.lager);
+        if (imWeg) throw new Error(imWeg);
+        if (d.anbruchPalette) {
+          var n = Number(d.saecke), da = DEMO.getBestand().filter(function (e) { return e.platz === d.platz && e.nr === d.nr; })[0] || { menge: 0, kg: 0, anbruchPal: [] };
+          if (d.aktion === 'Auslagern') {
+            nachtragen(a.nr, proEinheit(a));
+            var plan = entnahme(da, n, a.saecke);
+            if (plan.fehler) throw new Error(plan.fehler);
+            var teile = plan.raus.map(function (p) { return p.voll ? [1, 'Palette', '', -p.kg, ''] : [1, 'Anbruchpalette', p.kg, -p.kg, p.saecke]; });
+            if (plan.rest) teile.push([-1, 'Anbruchpalette', plan.rest.kg, plan.rest.kg, plan.rest.saecke]);
+            gruppe('Auslagern', d.platz, d.nr, teile, plan.genau ? 0 : n);
+            return { ok: true, rest: plan.rest ? 'Rest: Anbruchpalette mit ' + saeckeText(plan.rest.saecke, true) : '', text: 'Auslagern: ' + saeckeText(n) + ' (' + kgSchoen(plan.kg) + ') ' + a.name + ' von ' + d.platz + ' (Demo, nicht gespeichert)' };
+          }
+          if (d.aktion === 'Einlagern') {
+            nachtragen(a.nr, proEinheit(a));
+            var zu = zugang(da, n, a.saecke, a.sackKg);
+            var dazu = zu.weg.map(function (p) { return [-1, 'Anbruchpalette', p.kg, -p.kg, p.saecke]; });
+            if (zu.voll) dazu.push([zu.voll, 'Palette', '', zu.vollKg, '']);
+            if (zu.rest) dazu.push([1, 'Anbruchpalette', zu.rest.kg, zu.rest.kg, zu.rest.saecke]);
+            var neueP = !zu.weg.length && !zu.voll;
+            gruppe('Einlagern', d.platz, d.nr, dazu, neueP ? 0 : n);
+            return { ok: true, rest: '', text: 'Einlagern: ' + (neueP ? 'Anbruchpalette mit ' + saeckeText(n, true) : saeckeText(n)) + ' (' + kgSchoen(rund(n * a.sackKg)) + ') ' + a.name + ' auf ' + d.platz + ' (Demo, nicht gespeichert)' };
+          }
+          if (d.aktion === 'Anfangsbestand' && da.anbruchPal.some(function (p) { return p.saecke === n; })) throw new Error('Diese Anbruchpalette ist dort schon erfasst.');
+          var pkg = rund(n * a.sackKg);
+          neu('Demo', d.aktion, d.platz, d.nr, 1, 'Anbruchpalette', '', pkg, pkg, n);
+          return { ok: true, rest: '', text: d.aktion + ': Anbruchpalette mit ' + saeckeText(n, true) + ' (' + kgSchoen(pkg) + ') ' + a.name + ' auf ' + d.platz + ' (Demo, nicht gespeichert)' };
+        }
+        if (a.einheit === 'Octabin') { nachtragen(a.nr, a.gewicht); kg = String(d.kg || '').trim() ? rund(zahl(d.kg)) : a.gewicht || ''; }
         var r0 = { platz: d.platz, nr: d.nr, einheit: an ? 'Anbruchsack' : a.einheit, kg: kg };
         var vorher = map()[key(r0)] || 0, menge = Number(d.menge);
         if (d.aktion === 'Auslagern' && menge > vorher) throw new Error('Nur ' + vorher + ' vorhanden.');
         var bm = d.aktion === 'Anfangsbestand' ? menge - vorher : menge;
-        neu('Demo', d.aktion, d.platz, d.nr, bm, r0.einheit, d.verwendung, kg);
+        var pro = proEinheit(a), wert = '';
+        nachtragen(a.nr, pro);
+        var alt = werte(d.platz, d.nr);
+        if (a.einheit === 'Octabin') wert = kg ? rund((d.aktion === 'Auslagern' ? -menge : bm) * kg) : '';
+        else if (a.einheit !== 'Sack') {
+          if (d.aktion === 'Auslagern') wert = alt.ohne || !alt.wert ? '' : menge === vorher ? -alt.wert : -rund(alt.wert * menge / vorher);
+          else if (pro) wert = rund(menge * pro - (d.aktion === 'Anfangsbestand' ? alt.wert : 0));
+        }
+        // Anfangsbestand setzt den Artikel auf dem Platz ganz neu: Angebrochenes und Octabins mit anderem Gewicht fallen weg
+        var m = map(), basis = d.platz + '|' + d.nr + '|', kopf = neu('Demo', d.aktion, d.platz, d.nr, bm, r0.einheit, '', kg, wert);
+        if (d.aktion === 'Anfangsbestand' && !an) Object.keys(m).forEach(function (k) {
+          if (k.indexOf(basis) !== 0 || k === key(r0) || m[k] <= 0) return;
+          var t = k.slice(basis.length).split('|'), je = Number(t[1]) || '';
+          neu('Demo', d.aktion, d.platz, d.nr, -m[k], t[0] === 'anbruch' ? 'Anbruchsack' : t[0] === 'anbruchpalette' ? 'Anbruchpalette' : 'Octabin', '', je,
+            t[0] === 'anbruch' || !je ? '' : -rund(m[k] * je), t[2] ? Number(t[2]) : '').zu = kopf.zeile;
+        });
         return { ok: true, text: (d.aktion === 'Anfangsbestand' ? 'Bestand gesetzt auf ' + menge : d.aktion + ': ' + menge + ' ' + einh(menge, r0.einheit) + ' ' + a.name + ' auf ' + d.platz) + ' (Demo, nicht gespeichert)', rest: '' };
       },
       stornieren: function (d) {
         var r = b.filter(function (x) { return x.zeile === Number(d.zeile); })[0];
         if (!r || r.aktion === 'Storno' || r.stornoVon) throw new Error('Nicht möglich.');
+        var imWeg = r.aktion !== 'Einlagern' ? andereArt(DEMO.getBestand(), r.platz, art(r.nr).lager) : '';
+        if (imWeg) throw new Error('Storno nicht möglich: ' + imWeg);
+        var teile = b.filter(function (x) { return x === r || x.zu === r.zeile; });
+        if (r.einzeln || teile.length > 1) {
+          var stand = map();
+          var vz = r.aktion === 'Auslagern' ? 1 : -1, w = werte(r.platz, r.nr);
+          if (teile.some(function (x) { return (stand[key(x)] || 0) + vz * x.menge < 0; })) throw new Error('Storno nicht möglich: Die Palette steht nicht mehr so auf ' + r.platz + '. Bitte zuerst die späteren Buchungen stornieren.');
+          var g = gruppe('Storno', r.platz, r.nr, teile.map(function (x) {
+            var leerV = x.einheit === 'Palette' && vz * x.menge < 0 && w.n + vz * x.menge === 0 && !w.ohne;
+            return [vz * x.menge, x.einheit, x.kg, leerV ? -w.wert : x.wert === '' ? '' : -x.wert, x.saecke];
+          }), vz * (r.einzeln || 0));
+          g.stornoZu = r.zeile; r.stornoVon = 'Demo'; r.stornoAm = jetzt();
+          return { ok: true, text: 'Storniert (Demo, nicht gespeichert)' };
+        }
         var gegen = -(r.aktion === 'Auslagern' ? -r.menge : r.menge);
         if ((map()[key(r)] || 0) + gegen < 0) throw new Error('Storno nicht möglich: zu wenig Bestand.');
-        var s = neu('Demo', 'Storno', r.platz, r.nr, gegen, r.einheit, '', r.kg);
+        nachtragen(r.nr, proEinheit(art(r.nr)));
+        var alt = werte(r.platz, r.nr), leer = r.einheit === 'Palette' && r.wert !== '' && alt.n + gegen === 0 && !alt.ohne;
+        var s = neu('Demo', 'Storno', r.platz, r.nr, gegen, r.einheit, '', r.kg, r.wert === '' ? '' : leer ? -alt.wert : -r.wert, r.saecke);
         s.stornoZu = r.zeile; r.stornoVon = 'Demo'; r.stornoAm = jetzt();
         return { ok: true, text: 'Storniert (Demo, nicht gespeichert)' };
       },
       anlegen: function (d) {
-        if (d.typ === 'Artikel') artikel.push({ nr: d.code, name: d.code, lager: d.lager, einheit: d.lager === 'Farbenlager' ? 'Sack' : 'Palette', sackKg: d.lager === 'Farbenlager' ? (zahl(d.sackKg) || 25) : 0 });
-        else plaetze.push({ code: d.code, name: d.bezeichnung, lager: d.lager });
-        return { ok: true, text: d.code + ' angelegt (Demo, nicht gespeichert)' };
+        var da = plaetze.filter(function (p) { return p.code === d.alt; })[0];
+        if (da) {
+          var m = map();
+          if (d.lager !== da.lager && Object.keys(m).some(function (k) { return m[k] > 0 && k.split('|')[0] === d.alt; })) throw new Error('Auf ' + d.alt + ' liegt noch Ware.');
+          da.lager = d.lager;
+          b.forEach(function (r) { if (r.platz === d.alt) r.platz = d.code; });
+          da.code = d.code; da.name = d.bezeichnung;
+        } else plaetze.push({ code: d.code, name: d.bezeichnung, lager: d.lager });
+        return { ok: true, text: 'Lagerplatz ' + d.code + (da ? ' geändert' : ' angelegt') + ' (Demo, nicht gespeichert)' };
+      },
+      materialSpeichern: function (d) {
+        var alt = d.alt ? art(d.alt) : null, m = map();
+        var neuM = material(d.alt || d.material, d.verpackung, zahl(d.sackKg), zahl(d.saecke), zahl(d.gewicht));
+        if (alt && alt.verpackung !== neuM.verpackung && Object.keys(m).some(function (k) { return m[k] > 0 && k.split('|')[1] === alt.nr; })) {
+          throw new Error('Von ' + alt.nr + ' liegt noch Bestand im Lager. Die Verpackung lässt sich erst ändern, wenn er ausgelagert ist.');
+        }
+        if (alt) artikel[artikel.indexOf(alt)] = neuM; else artikel.push(neuM);
+        var proAlt = alt && alt.einheit === neuM.einheit && (!alt.verpackung || alt.verpackung === neuM.verpackung) ? proEinheit(alt) : 0;
+        nachtragen(neuM.nr, proAlt || proEinheit(neuM));
+        var bleibt = proAlt && proAlt !== proEinheit(neuM) && Object.keys(map()).some(function (k) { return m[k] > 0 && k.split('|')[1] === neuM.nr; });
+        return { ok: true, text: neuM.name + (alt ? ' geändert' : ' angelegt') + (bleibt ? '. Was schon im Lager liegt, behält die alte Angabe' : '') + ' (Demo, nicht gespeichert)' };
       }
     };
   })();
 
+  /** Platz mit Beschreibung in Klammern, z. B. "1 (Moser innen)", ohne Beschreibung nur "1". */
+  function mitName(p) { return p.code + (p.name ? ' (' + p.name + ')' : ''); }
+  function platzText(code) {
+    var p = S.stamm.plaetze.filter(function (x) { return x.code === code; })[0];
+    return p ? mitName(p) : code;
+  }
+
   // ---------- Suchbares Dropdown ----------
+  /** Reihenfolge der Treffer, z. B. bei "3": zuerst Platz 3, dann 30 bis 39, dann 13, 23, B3, zuletzt Treffer nur in Beschreibung oder Ware. */
+  function trefferRang(name, q) { var i = name.indexOf(q); return !q || name === q ? 0 : i === 0 ? 1 : i > 0 ? 2 : 3; }
+
+  /** Handy/Tablet: Antippen öffnet nur die Liste, die Tastatur kommt erst im eigenen Suchfeld darunter. */
+  var TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
   function suchfeld(rootId, quelle, anzeigen, gewaehlt) {
     var root = $(rootId), inp = root.querySelector('input'), liste = root.querySelector('.liste'), x = root.querySelector('.x');
     var api = { wert: null, offen: false };
+    var suche = TOUCH ? suchzeile() : inp;   // hier wird getippt
+    /** Womit das Eingetippte verglichen wird: beim Platz nur die Nummer, ohne die Beschreibung. */
+    function kurz(it) { var a = anzeigen(it); return (a.kurz || a.titel).toLowerCase(); }
     function render() {
-      var q = inp.value.trim().toLowerCase();
+      var q = suche.value.trim().toLowerCase();
       var items = quelle().filter(function (it) { return anzeigen(it).text.toLowerCase().indexOf(q) >= 0; });
       liste.innerHTML = items.length ? '' : '<div class="klein">' + esc(api.leerText ? api.leerText(q) : 'Keine Treffer') + '</div>';
-      items.slice(0, 60).forEach(function (it) {
+      function rang(it) { return trefferRang(kurz(it), q); }
+      items = items.map(function (it, i) { return { it: it, r: rang(it), i: i }; })
+        .sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.it; });
+      items.slice(0, 300).forEach(function (it) {
         var a = anzeigen(it), d = document.createElement('div');
+        if (q && a.kurz && rang(it) === 0) d.className = 'genau';   // genau dieser Platz
         d.innerHTML = '<b>' + esc(a.titel) + '</b> <small>' + esc(a.sub) + '</small>';
         // Antippen wählt aus, Scrollen nicht: mousedown nur abfangen, gewählt wird erst beim Klick
         d.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -486,11 +861,11 @@
     }
     function exakt() {
       // Genau eingetippter Name wird übernommen, wenn kein anderer Eintrag damit beginnt
-      var q = inp.value.trim().toLowerCase();
+      var q = suche.value.trim().toLowerCase();
       if (!q) return false;
       var alle = quelle(), gleich = null, andere = 0;
       alle.forEach(function (it) {
-        var t = anzeigen(it).titel.toLowerCase();
+        var t = kurz(it);
         if (t === q) gleich = it; else if (t.indexOf(q) === 0) andere++;
       });
       if (gleich && !andere) { waehle(gleich); return true; }
@@ -503,21 +878,82 @@
       liste.style.display = 'none';
       x.style.display = it ? 'block' : 'none';
       inp.blur();
+      if (TOUCH) { suche.blur(); suche.ruhe(); }
       gewaehlt(it);
     }
-    inp.addEventListener('focus', function () { if (api.wert) { inp.select(); } render(); });
-    inp.addEventListener('input', function () {
-      // "offen" = etwas eingetippt, aber noch nichts aus der Liste gewählt
-      api.offen = !!inp.value.trim();
-      if (api.wert) { api.wert = null; gewaehlt(null); } else aktualisieren();
-      if (!exakt()) render();
-    });
-    inp.addEventListener('blur', function () {
-      setTimeout(function () {
+    if (!TOUCH) {
+      inp.addEventListener('focus', function () { if (api.wert) { inp.select(); } render(); });
+      inp.addEventListener('input', function () {
+        // "offen" = etwas eingetippt, aber noch nichts aus der Liste gewählt
+        api.offen = !!inp.value.trim();
+        if (api.wert) { api.wert = null; gewaehlt(null); } else aktualisieren();
+        if (!exakt()) render();
+      });
+      inp.addEventListener('blur', function () {
+        setTimeout(function () {
+          liste.style.display = 'none';
+          if (!api.wert && !exakt()) inp.value = '';
+        }, 150);
+      });
+    }
+    function suchzeile() {
+      var s = document.createElement('input');
+      s.className = 'suche';
+      s.autocomplete = 'off';
+      s.placeholder = 'Suchen …';
+      inp.readOnly = true;   // ohne Tastatur antippbar
+      root.insertBefore(s, liste);
+      /** Zurück zum normalen Feld, ohne Suche. */
+      s.ruhe = function () {
+        s.value = '';
+        s.style.display = 'none';
+        inp.style.display = '';
+        inp.placeholder = 'Antippen und auswählen';
+      };
+      s.ruhe();
+      /** Zurücktaste: offene Liste schließen; true, wenn es etwas zu schließen gab. */
+      api.zurueck = function () { var war = istOffen(); schliessen(); return war; };
+
+      function istOffen() { return liste.style.display === 'block'; }
+      function schliessen() {
+        if (!istOffen() || exakt()) return;
+        s.blur();
+        s.ruhe();
         liste.style.display = 'none';
-        if (!api.wert && !exakt()) inp.value = '';
-      }, 150);
-    });
+      }
+      /** Liste zwischen Kopfzeile und Tastatur (oder unterem Rand) einpassen. */
+      function einpassen() {
+        if (!istOffen()) return;
+        var vv = window.visualViewport, hoehe = vv ? vv.height : window.innerHeight;
+        var kopf = document.querySelector('header').getBoundingClientRect().bottom + 8;
+        var oben = inp.style.display === 'none' ? s : inp;
+        var drueber = liste.getBoundingClientRect().top - oben.getBoundingClientRect().top;
+        liste.style.maxHeight = Math.max(120, Math.min(240, hoehe - kopf - drueber - 8)) + 'px';
+        var y = oben.getBoundingClientRect().top;
+        if (y < kopf || liste.getBoundingClientRect().bottom > hoehe) window.scrollBy(0, y - kopf);
+      }
+      inp.addEventListener('click', function () {
+        if (istOffen()) {
+          // Zweites Antippen: Suchfeld an derselben Stelle, jetzt mit Tastatur
+          s.style.display = 'block';
+          inp.style.display = 'none';
+          s.focus();
+          return;
+        }
+        inp.placeholder = 'Zum Suchen nochmal antippen';
+        render();
+        liste.scrollTop = 0;
+        setTimeout(einpassen, 200);   // erst wenn eine andere offene Liste zugeklappt ist
+      });
+      s.addEventListener('focus', function () { setTimeout(einpassen, 350); });
+      s.addEventListener('input', function () { if (!exakt()) render(); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', einpassen);
+      // Tippen daneben schließt; beim Scrollen kommt kein pointerup
+      document.addEventListener('pointerup', function (e) {
+        if (istOffen() && !root.contains(e.target)) setTimeout(schliessen, 150);
+      });
+      return s;
+    }
     x.addEventListener('click', function () { waehle(null); });
     api.setzen = waehle;
     api.neuZeigen = function () { if (api.wert) waehle(api.wert); };
@@ -526,9 +962,11 @@
 
   var feldPlatz, feldArtikel;
 
-  function artikelPasst(a) { return !S.platz || a.lager === S.platz.lager; }
+  function artikelPasst(a) {
+    return !!a.lager && (!S.platz || (platzPasst(S.platz.lager, a.lager) && !andereArt(S.bestand, S.platz.code, a.lager)));
+  }
 
-  /** Kurztext, womit ein Platz belegt ist, z. B. "28 Paletten Adstif" oder "frei". */
+  /** Kurztext, womit ein Platz belegt ist, z. B. "28 Paletten ADSTIF" oder "frei". */
   function belegtText(code) {
     var l = S.bestand.filter(function (b) { return b.platz === code; });
     if (!l.length) return 'frei';
@@ -536,6 +974,7 @@
       var t = [];
       if (b.menge > 0) t.push(b.menge + ' ' + einh(b.menge, b.einheit));
       if (b.anbruch.length) t.push(b.anbruch.length + ' ' + einh(b.anbruch.length, 'Anbruchsack'));
+      if (b.anbruchPal.length) t.push(anbruchPalText(b));
       return t.join(' + ') + ' ' + b.name;
     }).join(', ');
   }
@@ -543,7 +982,7 @@
   /** Hat der Artikel auf dem Platz Bestand (volle Einheiten oder Anbruchsäcke)? */
   function liegtAuf(code, a) {
     var e = eintragVon(code, a.nr);
-    return e.menge > 0 || e.anbruch.length > 0;
+    return e.menge > 0 || e.anbruch.length > 0 || e.anbruchPal.length > 0;
   }
 
   /** Artikel zuerst gewählt: nur die Plätze, auf denen er liegt. Sonst alle Plätze wie bisher. */
@@ -559,20 +998,20 @@
       function (p) {
         if (platzFilterAktiv()) {
           // z. B. "D1 – PP schwarz 9005 (12 Säcke)"
-          var bt = bestandText(eintragVon(p.code, S.artikel.nr), S.artikel.einheit);
+          var ein = eintragVon(p.code, S.artikel.nr);
+          var bt = bestandText(ein, S.artikel.einheit) + (gesamtWert(ein) ? ', ' + wertText(S.artikel, gesamtWert(ein)) : '');
           var sub = S.artikel.name + ' (' + bt + ')';
-          return { titel: p.code, sub: sub, text: p.code + ' – ' + sub + ' ' + p.name };
+          return { titel: mitName(p), kurz: p.code, sub: sub, text: mitName(p) + ' – ' + sub };
         }
         var bel = belegtText(p.code);
-        var sub = p.name + (bel === 'frei' ? ' – frei' : ' (' + bel + ')');
-        return { titel: p.code, sub: sub, text: p.code + ' ' + p.name + ' ' + bel };
+        return { titel: mitName(p), kurz: p.code, sub: bel, text: mitName(p) + ' ' + bel };
       },
       function (p) {
         S.platz = p;
         // Platz geleert, Artikel steht schon: ab jetzt gilt "Artikel zuerst" (nur Plätze mit Bestand)
         if (!p && S.artikel) S.artikelZuerst = true;
-        if (S.artikel && p && S.artikel.lager !== p.lager) feldArtikel.setzen(null);
-        $('menge').value = 1;
+        if (S.artikel && p && !artikelPasst(S.artikel)) feldArtikel.setzen(null);
+        mengeStart();
         aktualisieren();
       });
     feldArtikel = suchfeld('suchArtikel',
@@ -592,12 +1031,20 @@
         } else if (S.artikelZuerst && !liegtAuf(S.platz.code, a)) {
           feldPlatz.setzen(null);
         }
-        $('menge').value = 1;
+        mengeStart();
         aktualisieren();
       });
     feldPlatz.leerText = function (q) {
       return platzFilterAktiv() && !passendePlaetze().length
         ? 'Artikel noch nirgends eingelagert – bitte zuerst Lagerplatz wählen' : 'Keine Treffer';
+    };
+    feldArtikel.leerText = function (q) {
+      // Gesucht wird Material, dort stehen aber Kartonagen (oder umgekehrt)
+      var weg = q && S.platz ? S.stamm.artikel.filter(function (a) { return platzPasst(S.platz.lager, a.lager) && a.name.toLowerCase().indexOf(q) >= 0; })
+        .map(function (a) { return andereArt(S.bestand, S.platz.code, a.lager); })[0] : '';
+      if (weg) return weg;
+      return q && S.stamm.artikel.some(function (a) { return !a.lager && a.name.toLowerCase().indexOf(q) >= 0; })
+        ? 'Bei diesem Artikel fehlt noch die Verpackung. Sie wird unter „Neuer Artikel“ eingetragen.' : 'Keine Treffer';
     };
   }
 
@@ -605,12 +1052,13 @@
     for (var i = 0; i < S.bestand.length; i++) {
       if (S.bestand[i].platz === platz && S.bestand[i].nr === nr) return S.bestand[i];
     }
-    return { menge: 0, anbruch: [] };
+    return { menge: 0, anbruch: [], anbruchPal: [], octabins: [] };
   }
 
   function bestandText(e, einheit) {
     var t = [];
-    if (e.menge > 0 || !e.anbruch.length) t.push(e.menge + ' ' + einh(e.menge, einheit));
+    if (e.menge > 0 || !(e.anbruch.length + e.anbruchPal.length)) t.push(e.menge + ' ' + einh(e.menge, einheit));
+    if (e.anbruchPal.length) t.push(anbruchPalText(e));
     if (e.anbruch.length) t.push(e.anbruch.length + ' ' + einh(e.anbruch.length, 'Anbruchsack') + ' (' + e.anbruch.map(kgText).join(', ') + ')');
     return t.join(', ');
   }
@@ -623,12 +1071,54 @@
     aktualisieren();
   }
 
+  function setzePal(an) {
+    S.pal = an;
+    $('palVoll').classList.toggle('aktiv', !an);
+    $('palAnbruch').classList.toggle('aktiv', an);
+    mengeStart();
+    aktualisieren();
+  }
+  /** „Einzelne Säcke“ gewählt: im Mengenfeld stehen Säcke. Einlagern füllt Anbruchpaletten auf, siehe zugang(). */
+  function palAn() { return !!(S.pal && S.artikel && S.artikel.verpackung === 'Säcke auf Palette'); }
+  function mengeStart() { $('menge').value = palAn() ? '' : 1; oktStart(); }
+
+  function istOkt() { return !!(S.artikel && S.artikel.einheit === 'Octabin'); }
+  /** Gewichtsfeld mit dem Gewicht beim Artikel vorausfüllen. */
+  function oktStart() {
+    S.oktSelbst = false;   // true = von Hand geändert oder Knopf angetippt
+    $('oktKg').value = istOkt() ? zahlFeld(S.artikel.gewicht) : '';
+  }
+  /** Gewicht pro Octabin für diese Buchung; leeres Feld = wie beim Artikel, 0 = nicht bekannt. */
+  function oktGewicht() { return $('oktKg').value.trim() ? rund(zahl($('oktKg').value)) : (S.artikel && S.artikel.gewicht) || 0; }
+  function oktOk() { var k = oktGewicht(); return !$('oktKg').value.trim() || (k > 0 && k <= 5000); }
+  /** Welche Octabins auf dem Platz zum Auslagern gemeint sind: { kg, n }. Liegt dort nur eine Sorte, ist es diese. */
+  function oktTreffer() {
+    if (!S.platz || !S.artikel) return null;
+    var l = eintragVon(S.platz.code, S.artikel.nr).octabins, k = oktGewicht();
+    return l.filter(function (o) { return Math.abs(o.kg - k) < 0.01; })[0] || (!S.oktSelbst && l.length === 1 ? l[0] : null);
+  }
+  function oktSorte(kg) { return kg ? kgSchoen(kg) : 'ohne Gewicht'; }
+  /** Die Anbruchpalette mit so vielen Säcken auf dem gewählten Platz. */
+  function palTreffer() {
+    var n = Number($('menge').value);
+    return S.platz && S.artikel ? eintragVon(S.platz.code, S.artikel.nr).anbruchPal.filter(function (p) { return p.saecke === n; })[0] : null;
+  }
+
+  /** Was beim Auslagern der eingetragenen Säcke passiert, siehe entnahme(). */
+  function palPlan() {
+    var n = Number($('menge').value);
+    if (!S.platz || !S.artikel || !(n >= 1) || Math.floor(n) !== n) return { fehler: '' };
+    return entnahme(eintragVon(S.platz.code, S.artikel.nr), n, S.artikel.saecke);
+  }
+
   function sackKg() { return (S.artikel && S.artikel.sackKg) || 25; }
 
   /** Wie viel von der gewählten Sorte (voll oder Anbruchsack mit diesen Kilo) auf dem Platz liegt. */
   function verfuegbar() {
     if (!S.platz || !S.artikel) return 0;
     var e = eintragVon(S.platz.code, S.artikel.nr);
+    if (palAn()) return palPlan().raus ? 1 : 0;
+    if (istOkt()) return oktTreffer() ? oktTreffer().n : 0;
     if (!S.anbruch) return e.menge;
     var kg = zahl($('kg').value);
     return e.anbruch.filter(function (k) { return Math.abs(k - kg) < 0.01; }).length;
@@ -639,26 +1129,33 @@
     return kg > 0 && kg < sackKg();
   }
 
-  /** "Wofür?" = immer "Maschine <Zahl>", Zahl ab 1 ohne Obergrenze; sonst leer. */
-  function verwZahl() { var v = $('verwendung').value; return v === '' ? NaN : parseInt(v, 10); }
-  function verwText() { var n = verwZahl(); return n >= 1 ? 'Maschine ' + n : ''; }
-
   function aktualisieren() {
     var bereit = !!(S.platz && S.artikel);
     var sack = !!(S.artikel && S.artikel.einheit === 'Sack');
     if (!sack && S.anbruch) { S.anbruch = false; $('artVoll').classList.add('aktiv'); $('artAnbruch').classList.remove('aktiv'); $('kg').value = ''; }
+    var aufPal = !!(S.artikel && S.artikel.verpackung === 'Säcke auf Palette');
+    if (!aufPal && S.pal) { S.pal = false; $('palVoll').classList.add('aktiv'); $('palAnbruch').classList.remove('aktiv'); }
+    var pal = palAn();
+    zeigen($('palBox'), aufPal);
+    $('mengeLabel').textContent = pal ? 'Säcke' : 'Menge';
     zeigen($('anbruchBox'), sack);
+    var okt = istOkt();
+    zeigen($('oktBox'), okt);
+    zeigen($('hinOkt'), okt && !oktOk());
+    $('hinOkt').textContent = 'Das Gewicht muss über 0 und höchstens 5.000 kg sein';
     zeigen($('kgBox'), !!S.anbruch);
     $('artVoll').textContent = 'Voller Sack (' + kgText(sackKg()) + ')';
-    $('einheit').textContent = S.anbruch ? 'Sack' : S.artikel ? S.artikel.einheit : (S.platz && S.platz.lager === 'Farbenlager' ? 'Sack' : 'Palette');
+    $('einheit').textContent = pal ? 'Säcke' : S.anbruch ? 'Sack' : S.artikel ? S.artikel.einheit : (S.platz && S.platz.lager === 'Farbenlager' ? 'Sack' : 'Palette');
     // Im leeren Formular grauer Hinweis; rot erst, wenn etwas eingetippt aber nicht gewählt wurde
     // oder jemand auf einen grauen Knopf getippt hat
     zeigen($('hinPlatz'), !S.platz);
-    zeigen($('hinArtikel'), !S.artikel);
+    var falsch = matWiderspruch(S.artikel);
+    zeigen($('hinArtikel'), !S.artikel || !!falsch);
+    $('hinArtikel').textContent = falsch ? 'Palettenangaben passen nicht zusammen: ' + falsch + '. Bitte prüfen lassen.' : 'Bitte aus der Liste wählen';
     var nirgends = platzFilterAktiv() && !passendePlaetze().length;
     $('hinPlatz').textContent = nirgends ? 'Artikel noch nirgends eingelagert – bitte zuerst Lagerplatz wählen' : 'Bitte aus der Liste wählen';
     $('hinPlatz').classList.toggle('warn', !S.platz && (!!(feldPlatz && feldPlatz.offen) || !!S.versuch));
-    $('hinArtikel').classList.toggle('warn', !S.artikel && (!!(feldArtikel && feldArtikel.offen) || !!S.versuch));
+    $('hinArtikel').classList.toggle('warn', !!falsch || !S.artikel && (!!(feldArtikel && feldArtikel.offen) || !!S.versuch));
 
     var m = Number(String($('menge').value).trim());
     var ganz = Math.floor(m) === m;
@@ -666,14 +1163,51 @@
     var vorh = verfuegbar();
     var hin = '', hinRot = true;
     var hatAnbruch = bereit && eintragVon(S.platz.code, S.artikel.nr).anbruch.length > 0;
-    if (!ganz || m <= 0) hin = 'Menge muss größer als 0 sein';
+    // Einzelne Säcke: der Anfangsbestand erfasst eine Anbruchpalette, also weniger als auf einer vollen
+    var plan = pal ? palPlan() : null;
+    var palEinOk = !pal || (mOk && m <= 1000 && !!S.artikel.sackKg);
+    var palAnfOk = !pal || !S.artikel.saecke || m < S.artikel.saecke;
+    var zu = pal && bereit && mOk && palEinOk ? zugang(eintragVon(S.platz.code, S.artikel.nr), m, S.artikel.saecke, S.artikel.sackKg) : null;
+    if (pal) {
+      var palDa = bereit && eintragVon(S.platz.code, S.artikel.nr).anbruchPal.length > 0;
+      var bestandDa = palDa || (bereit && eintragVon(S.platz.code, S.artikel.nr).menge > 0);
+      if (!$('menge').value.trim()) { hin = 'Bitte Zahl der Säcke eintragen' + (palDa ? ' oder eine ganze Anbruchpalette antippen' : ''); hinRot = !!S.versuch; }
+      else if (!mOk) hin = 'Bitte eine ganze Zahl ab 1 eintragen';
+      else if (!palEinOk && !vorh) hin = S.artikel.sackKg ? 'Das sind zu viele Säcke' : 'Bei diesem Artikel fehlt noch das Sackgewicht';
+      else if (bereit && !vorh && (S.versuch === 'Auslagern' || (S.user && S.user.darfAuslagern && bestandDa && !S.artikel.saecke))) hin = plan.fehler;
+      else if (bereit) {
+        hin = (vorh ? 'Auslagern: ' + (plan.genau ? 'die ganze Anbruchpalette' : plan.voll ? 'eine volle Palette wird angebrochen' : 'kommt von der Anbruchpalette') + '. ' : '') +
+          (!zu ? '' : 'Einlagern: ' + (zu.weg.length ? 'füllt die Anbruchpalette auf' + (zu.voll ? ', sie wird voll' : '') : zu.voll ? 'gibt ' + zu.voll + ' ' + (zu.voll === 1 ? 'volle Palette' : 'volle Paletten') : 'wird eine Anbruchpalette') + '.');
+        hinRot = false;
+      }
+    }
+    else if (!ganz || m <= 0) hin = 'Menge muss größer als 0 sein';
     else if (bereit && S.anbruch && !$('kg').value.trim()) {
       // Anbruch-Modus ohne Auswahl: erst Sack wählen (oder Kilo für einen neuen Sack eintragen)
       hin = hatAnbruch ? 'Bitte Sack wählen' : 'Bitte Kilo eintragen';
       hinRot = !!S.versuch;
     }
+    else if (okt && bereit && !vorh && S.versuch === 'Auslagern') {
+      var sorten = eintragVon(S.platz.code, S.artikel.nr).octabins.length;
+      hin = sorten ? 'Zum Auslagern bitte antippen, welches Octabin du nimmst' : 'Auf ' + S.platz.code + ' steht kein Octabin davon';
+    }
     // "Nur X vorhanden" nur, wenn wirklich zu viel da steht (oder jemand Auslagern wollte)
     else if (bereit && S.user && S.user.darfAuslagern && m > vorh && (!S.anbruch || kgOk()) && (vorh > 0 || S.versuch === 'Auslagern')) hin = 'Nur ' + vorh + ' vorhanden (Auslagern nicht möglich)';
+    // "2 Paletten = 2.700 kg", bei Kartonagen Stück; bei Einzelsäcken nichts
+    var mw = $('mengeWert'), pro = okt ? (oktOk() ? oktGewicht() : 0) : proEinheit(S.artikel), mwText = '', abText = '';
+    if (pal) {
+      pro = 1;
+      if (mOk && (palEinOk || vorh)) mwText = saeckeText(m) + ' = ' + kgSchoen(vorh ? plan.kg : rund(m * S.artikel.sackKg));
+    } else if (S.artikel && !sack && mOk) {
+      if (pro) {
+        mwText = m + ' ' + einh(m, S.artikel.einheit) + ' = ' + wertText(S.artikel, rund(m * pro));
+        var ab = okt ? (bereit && vorh ? rund(oktTreffer().kg * m) : 0) : bereit ? abgang(eintragVon(S.platz.code, S.artikel.nr), m) : 0;
+        if (ab && m <= vorh && Math.abs(ab - m * pro) > 0.01) abText = ' (beim Auslagern ' + wertText(S.artikel, ab) + (okt ? '' : ', weil dort noch Ware mit anderer Angabe liegt') + ')';
+      } else if (S.artikel.verpackung !== 'Kartonagen' && !(okt && !oktOk())) mwText = 'Kein Gewicht eingetragen, darum ohne Kilo';
+    }
+    mw.textContent = mwText + abText;
+    mw.classList.toggle('fehlt', !pro);
+    zeigen(mw, !!mwText);
     $('hinMenge').textContent = hin;
     $('hinMenge').classList.toggle('warn', hinRot);
     zeigen($('hinMenge'), !!hin);
@@ -686,23 +1220,51 @@
     var anbruchOk = !S.anbruch || kgOk();
     zeigen($('hinKg'), !!S.anbruch && !!$('kg').value.trim() && !kgOk());
     $('hinKg').textContent = 'Kilo müssen mehr als 0 und unter ' + kgText(sackKg()) + ' sein';
-    var verwFehlt = !verwText();
-    var verwNull = $('verwendung').value !== '' && verwFehlt;   // z. B. "0"
-    // "Wofür" rot bei 0 sofort, bei leerem Feld nur, wenn jemand Auslagern wollte (nie beim Einlagern)
-    var verwPflicht = (verwNull || (bereit && verwFehlt && S.versuch === 'Auslagern')) && !!(S.user && S.user.darfAuslagern);
-    zeigen($('hinVerw'), verwPflicht);
-    $('verwendung').classList.toggle('fehlt', verwPflicht);
-
-    $('btnEin').disabled = S.busy || !bereit || !mOk || !anbruchOk;
-    $('btnAus').disabled = S.busy || !bereit || !mOk || !anbruchOk || m > vorh || verwFehlt;
-    $('btnAnf').disabled = S.busy || !bereit || !ganz || m < 0 || !anbruchOk;
+    palEinOk = palEinOk && (!okt || oktOk());
+    $('btnEin').disabled = S.busy || !bereit || !mOk || !anbruchOk || !palEinOk;
+    $('btnAus').disabled = S.busy || !bereit || !mOk || !anbruchOk || (pal ? 1 : m) > vorh;
+    $('btnAnf').disabled = S.busy || !bereit || !ganz || m < 0 || !anbruchOk || !palEinOk || !palAnfOk;
 
     var info = $('aktBestand'), chips = $('kgChips');
     chips.innerHTML = '';
+    $('palChips').innerHTML = '';
+    $('oktChips').innerHTML = '';
     if (bereit) {
       var e = eintragVon(S.platz.code, S.artikel.nr);
-      info.textContent = 'Aktuell auf ' + S.platz.code + ': ' + bestandText(e, S.artikel.einheit) + ' ' + S.artikel.name;
+      info.textContent = 'Aktuell auf ' + mitName(S.platz) + ': ' + bestandText(e, S.artikel.einheit) + ' ' + S.artikel.name
+        + (gesamtWert(e) ? ' = ' + wertText(S.artikel, gesamtWert(e)) : '') + (ohneText(S.artikel, e) ? ', ' + ohneText(S.artikel, e) : '');
       zeigen(info, true);
+      if (pal && e.anbruchPal.length) {
+        var tippPal = document.createElement('div');
+        tippPal.className = 'hinweis';
+        tippPal.textContent = 'Auf ' + S.platz.code + ' vorhanden, ganze Anbruchpalette auslagern:';
+        $('palChips').appendChild(tippPal);
+        e.anbruchPal.forEach(function (p, i) {
+          // Gleiche nur einmal, mit Anzahl
+          var gleich = e.anbruchPal.filter(function (x) { return x.saecke === p.saecke && x.kg === p.kg; }).length;
+          if (i && e.anbruchPal[i - 1].saecke === p.saecke && e.anbruchPal[i - 1].kg === p.kg) return;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = saeckeText(p.saecke) + ', ' + kgSchoen(p.kg) + (gleich > 1 ? ' (' + gleich + '×)' : '');
+          if (p.saecke === m) b.classList.add('aktiv');
+          b.addEventListener('click', function () { $('menge').value = p.saecke; aktualisieren(); });
+          $('palChips').appendChild(b);
+        });
+      }
+      if (okt && e.octabins.length) {
+        var tippOkt = document.createElement('div');
+        tippOkt.className = 'hinweis';
+        tippOkt.textContent = 'Auf ' + S.platz.code + ' vorhanden, zum Auslagern antippen:';
+        $('oktChips').appendChild(tippOkt);
+        e.octabins.forEach(function (o) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = oktSorte(o.kg) + (o.n > 1 ? ' (' + o.n + ' Stück)' : '');
+          if (oktTreffer() && oktTreffer().kg === o.kg) b.classList.add('aktiv');
+          b.addEventListener('click', function () { S.oktSelbst = true; $('oktKg').value = zahlFeld(o.kg); aktualisieren(); });
+          $('oktChips').appendChild(b);
+        });
+      }
       if (S.anbruch) {
         $('kgLabel').textContent = e.anbruch.length
           ? 'Kilo im Anbruchsack (zum Auslagern unten antippen)'
@@ -730,22 +1292,6 @@
     }
   }
 
-  // ---------- "Wofür?": nur Maschinenzahl ----------
-  function bauVerwendung() {
-    var inp = $('verwendung');
-    try { localStorage.removeItem(SPEICHER + '.verw'); } catch (e) {}   // alte Vorschläge weg
-    inp.addEventListener('input', function () {
-      // Nur Ziffern zulassen, alles andere sofort wieder entfernen
-      var nur = inp.value.replace(/\D/g, '');
-      if (nur !== inp.value) inp.value = nur;
-      aktualisieren();
-    });
-    inp.addEventListener('keydown', function (e) {
-      if (e.key && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
-    });
-  }
-  function ladeVerwendungen() { return Promise.resolve(); }
-
   // ---------- Buchen ----------
   function buchen(aktion) {
     if (S.busy) return;
@@ -756,33 +1302,80 @@
       meldung(aktion === 'Auslagern' ? 'Bitte den Anbruchsack antippen, den du nimmst.' : 'Bitte die Kilo des Anbruchsacks eingeben.', false);
       return;
     }
-    var verw = verwText();
-    if (aktion === 'Auslagern' && !verw) { meldung('Bitte Maschinenzahl eingeben.', false); return; }
-
     var vorh = verfuegbar();
+    if (palAn()) { palBuchen(aktion, menge); return; }
     var einheit = S.anbruch ? 'Anbruchsack' : S.artikel.einheit;
     var was = menge + ' ' + einh(menge, einheit) + (S.anbruch ? ' ' + kgText(zahl($('kg').value)) : '');
+    // Kilo bzw. Stück dazu, wenn bekannt
+    var a = S.artikel, e = eintragVon(S.platz.code, a.nr), sack = a.einheit === 'Sack', okt = istOkt();
+    if (okt && !oktOk()) { meldung('Bitte das Gewicht pro Octabin prüfen.', false); return; }
+    var oktKg = okt ? (aktion === 'Auslagern' ? oktTreffer().kg : oktGewicht()) : 0;
+    var w = sack ? 0 : okt ? rund(menge * oktKg) : aktion === 'Auslagern' ? abgang(e, menge) : rund(menge * proEinheit(a));
+    if (w) was += ' (' + wertText(a, w) + ')';
+    function stand(n) {
+      // Bei Octabins alle auf dem Platz zählen, auch die mit anderem Gewicht
+      if (okt) n += e.menge - vorh;
+      var t = 'Bestand ' + (okt ? e.menge : vorh) + ' → ' + n + (sack ? '' : ' ' + einh(n, einheit));
+      if (!w || e.ohne) return t + '.';
+      var danach = rund(wertVon(e) + (aktion === 'Auslagern' ? -w : w));
+      var dazu = anbruchKg(e);
+      return t + ', ' + (wertText(a, wertVon(e)) || '0') + ' → ' + (wertText(a, danach) || '0') + (dazu ? ', dazu ' + anbruchPalText(e) + ' mit ' + kgSchoen(dazu) : '') + '.';
+    }
     var titel, text, warn = '', okKlasse = { Einlagern: 'ein', Auslagern: 'aus', Anfangsbestand: 'anf' }[aktion];
     if (aktion === 'Auslagern') {
       titel = 'Auslagern bestätigen';
-      text = 'Auslagern: ' + was + ' ' + S.artikel.name + ' von ' + S.platz.code + '. Bestand ' + vorh + ' → ' + (vorh - menge) + '.' + (verw ? ' Wofür: ' + verw + '.' : '');
+      text = 'Auslagern: ' + was + ' ' + S.artikel.name + ' von ' + mitName(S.platz) + '. ' + stand(vorh - menge);
     } else if (aktion === 'Einlagern') {
       titel = 'Einlagern bestätigen';
-      text = 'Einlagern: ' + was + ' ' + S.artikel.name + ' auf ' + S.platz.code + '. Bestand ' + vorh + ' → ' + (vorh + menge) + '.';
+      text = 'Einlagern: ' + was + ' ' + S.artikel.name + ' auf ' + mitName(S.platz) + '. ' + stand(vorh + menge);
       var fremd = S.bestand.filter(function (b) { return b.platz === S.platz.code && b.nr !== S.artikel.nr; });
       if (fremd.length) warn = 'Achtung: ' + S.platz.code + ' ist schon belegt mit ' + belegtText(S.platz.code) + '. Trotzdem ' + S.artikel.name + ' dazu einlagern?';
     } else {
       titel = 'Anfangsbestand setzen';
-      text = 'Bestand ' + S.artikel.name + ' auf ' + S.platz.code + ' wird auf genau ' + was + ' gesetzt. Bisher: ' + vorh + '.';
-      warn = 'Achtung: Der Bestand wird absolut gesetzt. Die bisherige Menge auf diesem Platz für diesen Artikel wird dabei ersetzt, nicht dazugezählt.';
+      var angebrochen = S.anbruch ? '' : anbruchPalText(e) || (e.anbruch.length ? e.anbruch.length + ' ' + einh(e.anbruch.length, 'Anbruchsack') + ' (' + e.anbruch.map(kgText).join(', ') + ')' : '');
+      text = 'Bestand ' + S.artikel.name + ' auf ' + mitName(S.platz) + ' wird auf genau ' + was + ' gesetzt. Bisher: ' + vorh + (!sack && wertVon(e) ? ' (' + wertText(a, wertVon(e)) + ')' : '') + (angebrochen ? ' und ' + angebrochen : '') + '.';
+      warn = 'Achtung: Der Bestand wird absolut gesetzt. Die bisherige Menge auf diesem Platz für diesen Artikel wird dabei ersetzt, nicht dazugezählt.' +
+        (angebrochen ? ' Auch ' + angebrochen + (e.anbruchPal.length + e.anbruch.length === 1 ? ' fällt' : ' fallen') + ' weg. Was davon wirklich noch da ist, danach über „' + (sack ? 'Anbruchsack' : 'Einzelne Säcke') + '“ neu erfassen.' : '');
     }
-    dialog(titel, text, warn, 'Bestätigen', okKlasse).then(function (ja) {
+    if (okt && aktion === 'Anfangsbestand') {
+      text = 'Bestand ' + a.name + ' auf ' + mitName(S.platz) + ' wird auf genau ' + menge + ' ' + einh(menge, 'Octabin') + (oktKg ? ' mit je ' + kgSchoen(oktKg) : ' ohne Gewicht') + ' gesetzt. Bisher: ' +
+        (e.octabins.map(function (o) { return o.n + (o.kg ? ' × ' + kgSchoen(o.kg) : ' ohne Gewicht'); }).join(', ') || '0') + '.';
+      warn = 'Achtung: Alle bisherigen Octabins dieses Artikels auf dem Platz werden ersetzt, auch die mit anderem Gewicht. Octabins mit anderem Gewicht danach mit „Einlagern“ dazubuchen.';
+    }
+    dialog(titel, text, mitWiderspruch(a, warn), 'Bestätigen', okKlasse).then(function (ja) {
       if (!ja) return;
-      senden(aktion, menge, verw);
+      senden(aktion, menge);
     });
   }
 
-  function senden(aktion, menge, verw) {
+  /** Rückfrage für n einzelne Säcke bzw. eine Anbruchpalette mit n Säcken. */
+  function palBuchen(aktion, n) {
+    var a = S.artikel, e = eintragVon(S.platz.code, a.nr), da = palTreffer(), raus = aktion === 'Auslagern', plan = palPlan();
+    if (raus && !plan.raus) { meldung(plan.fehler, false); return; }
+    if (aktion === 'Anfangsbestand' && da) { meldung('Diese Anbruchpalette ist auf ' + S.platz.code + ' schon erfasst. Weitere Säcke bitte mit „Einlagern“ buchen.', false); return; }
+    var kg = raus ? plan.kg : rund(n * a.sackKg), warn = '';
+    var vorher = gesamtWert(e), danach = rund(vorher + (raus ? -kg : kg));
+    var zu = aktion === 'Einlagern' ? zugang(e, n, a.saecke, a.sackKg) : null;
+    var teilweise = raus ? !plan.genau : !!zu && (zu.weg.length > 0 || zu.voll > 0);
+    var text = (teilweise ? saeckeText(n) : 'Anbruchpalette mit ' + saeckeText(n, true)) + ' (' + kgSchoen(kg) + ') ' + a.name + (raus ? ' von ' : ' auf ') + mitName(S.platz) + '.' +
+      (e.ohne ? '' : ' Bestand dort ' + (wertText(a, vorher) || '0') + ' → ' + (wertText(a, danach) || '0') + '.');
+    if (teilweise) {
+      // So sieht der Platz danach aus
+      var pals = e.anbruchPal.slice();
+      (raus ? plan.raus : zu.weg).forEach(function (p) { if (!p.voll) pals.splice(pals.map(function (x) { return x.saecke + '|' + x.kg; }).indexOf(p.saecke + '|' + p.kg), 1); });
+      var rest = (raus ? plan : zu).rest;
+      if (rest) pals.push(rest);
+      pals.sort(function (x, y) { return y.saecke - x.saecke; });
+      var neuE = { menge: e.menge + (raus ? (plan.voll ? -1 : 0) : zu.voll), anbruch: [], anbruchPal: pals };
+      text += (raus ? (plan.voll ? ' Eine volle Palette wird angebrochen.' : '') : zu.weg.length ? ' Die Anbruchpalette wird aufgefüllt.' : '') + ' Danach auf ' + S.platz.code + ': ' + bestandText(neuE, a.einheit) + '.';
+    }
+    var fremd = S.bestand.filter(function (b) { return b.platz === S.platz.code && b.nr !== a.nr; });
+    if (aktion === 'Einlagern' && fremd.length) warn = 'Achtung: ' + S.platz.code + ' ist schon belegt mit ' + belegtText(S.platz.code) + '. Trotzdem ' + a.name + ' dazu einlagern?';
+    dialog(aktion === 'Anfangsbestand' ? 'Anfangsbestand erfassen' : aktion + ' bestätigen', (aktion === 'Anfangsbestand' ? 'Anfangsbestand' : aktion) + ': ' + text, mitWiderspruch(a, warn), 'Bestätigen',
+      { Einlagern: 'ein', Auslagern: 'aus', Anfangsbestand: 'anf' }[aktion]).then(function (ja) { if (ja) senden(aktion, n); });
+  }
+
+  function senden(aktion, menge) {
     var knopf = { Einlagern: 'btnEin', Auslagern: 'btnAus', Anfangsbestand: 'btnAnf' }[aktion];
     var alt = $(knopf).textContent;
     S.busy = true;
@@ -790,12 +1383,13 @@
     $(knopf).textContent = 'Wird gebucht …';
     server('buchen', {
       name: S.user.name, pin: S.user.pin, geraet: geraetId(), aktion: aktion,
-      platz: S.platz.code, nr: S.artikel.nr, menge: menge, verwendung: verw,
-      anbruch: !!S.anbruch, kg: $('kg').value
+      platz: S.platz.code, nr: S.artikel.nr, menge: palAn() ? 1 : menge,
+      anbruchPalette: palAn(), saecke: palAn() ? menge : '',
+      anbruch: !!S.anbruch, kg: istOkt() ? (aktion === 'Auslagern' ? zahlFeld(oktTreffer().kg) : $('oktKg').value) : $('kg').value
     }).then(function (r) {
-      $('verwendung').value = '';
       S.versuch = '';
       meldung('✓ ' + r.text + (r.rest ? '. ' + r.rest : ''), true);
+      setzePal(false);
       setzeAnbruch(false);
       $('menge').value = 1;
       feldPlatz.setzen(null);
@@ -813,6 +1407,7 @@
   // ---------- Bestand und Verlauf ----------
   function ladeBestand() {
     return server('getBestand').then(function (b) {
+      b.forEach(function (e) { e.anbruchPal = e.anbruchPal || []; e.octabins = e.octabins || []; });
       S.bestand = b;
       zeigeBestand();
       if (feldPlatz) feldPlatz.neuZeigen();
@@ -822,10 +1417,51 @@
 
   function zeigeTab(name) {
     document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('aktiv', x.dataset.tab === name); });
-    ['buchen', 'bestand', 'verlauf', 'neu'].forEach(function (t) { zeigen($('tab-' + t), t === name); });
+    ['buchen', 'bestand', 'verlauf', 'material', 'lagerort'].forEach(function (t) { zeigen($('tab-' + t), t === name); });
     if (name === 'bestand') ladeBestand().catch(function (e) { meldung(e.message, false); });
-    if (name === 'verlauf') ladeVerlauf();
+    if (name === 'verlauf') { verlaufNamen(); ladeVerlauf(); }
+    if (name === 'material') { matLeeren(); zeigeMaterial(); }
+    if (name === 'lagerort') { ortLeeren(); zeigeOrte(); }
     window.scrollTo(0, 0);
+  }
+
+  function stueckText(n) { return n.toLocaleString('de-DE') + ' Stück'; }
+
+  /** Rechte Spalte im Bestand: bei Material zuerst die Kilo, darunter die Paletten bzw. Octabins, bei Kartonagen die Stück. */
+  function wertZelle(b) {
+    var a = artikelVon(b.nr), w = wertText(a, wertVon(b)), ohne = ohneText(a, b);
+    var anzahl = b.menge + ' ' + einh(b.menge, b.einheit) + (ohne ? ', ' + ohne : '');
+    // Verschieden schwere Octabins aufschlüsseln
+    if (b.octabins && b.octabins.length > 1) return (w ? '<b>' + esc(w) + '</b><br>' : '') + '<span class="klein">' + esc(b.menge + ' ' + einh(b.menge, b.einheit)) + '<br>' + b.octabins.map(function (o) { return esc(o.n + ' × ' + oktSorte(o.kg)); }).join('<br>') + '</span>';
+    return w ? '<b>' + esc(w) + '</b><br><span class="klein">' + esc(anzahl) + '</span>' : esc(anzahl);
+  }
+
+  /** Gesamtmenge: Kilo von vollen und Anbruchpaletten zusammen, darunter wie viele es sind. */
+  function summenZelle(b) {
+    var n = b.anbruchPal.length;
+    if (!n) return wertZelle(b);
+    var ohne = ohneText(artikelVon(b.nr), b);
+    var zeilen = [n + ' ' + einh(n, 'Anbruchpalette')];
+    if (b.menge > 0) zeilen.unshift(b.menge + ' ' + einh(b.menge, b.einheit) + (ohne ? ', ' + ohne : ''));
+    return '<b>' + esc(kgSchoen(gesamtWert(b))) + '</b><br><span class="klein">' + zeilen.map(esc).join('<br>') + '</span>';
+  }
+
+  /** Gesamtmenge je Artikel über alle Plätze, zum Zuklappen. art = 'Material' (Paletten, Octabins) oder 'Kartonagen'. */
+  function summen(art, q) {
+    var summe = {};
+    S.bestand.forEach(function (b) {
+      var a = artikelVon(b.nr);
+      if (b.einheit === 'Sack' || (art === 'Kartonagen') !== !!(a && a.verpackung === 'Kartonagen') || b.name.toLowerCase().indexOf(q) < 0) return;
+      var e = summe[b.nr] || (summe[b.nr] = { nr: b.nr, name: b.name, einheit: b.einheit, menge: 0, kg: 0, stueck: 0, ohne: 0, anbruchPal: [] });
+      e.anbruchPal = e.anbruchPal.concat(b.anbruchPal);
+      ['menge', 'kg', 'stueck', 'ohne'].forEach(function (f) { e[f] += b[f] || 0; });
+    });
+    var liste = Object.keys(summe).map(function (nr) { return summe[nr]; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { numeric: true }); });
+    if (!liste.length) return '';
+    return '<details class="summen" data-art="' + art + '"' + (S.summenAuf[art] ? ' open' : '') + '><summary>' + art + ' gesamt</summary><table>' + liste.map(function (e) {
+      return '<tr><td>' + esc(e.name) + '</td><td class="zahl">' + summenZelle(e) + '</td></tr>';
+    }).join('') + '</table></details>';
   }
 
   function zeigeBestand() {
@@ -835,7 +1471,10 @@
     S.bestand.forEach(function (b) {
       if (!plaetze.some(function (p) { return p.code === b.platz; })) plaetze.push({ code: b.platz, name: '' });
     });
-    var html = '<table>', treffer = 0;
+    plaetze = plaetze.map(function (p) { return { p: p, r: trefferRang(p.code.toLowerCase(), q) }; })
+      .sort(function (a, b) { return a.r - b.r; }).map(function (x) { return x.p; });
+    // Jeder Lagerplatz ein eigener Kasten mit Rahmen um alles, was dort liegt
+    var html = '', treffer = 0;
     plaetze.forEach(function (p) {
       var alle = S.bestand.filter(function (b) { return b.platz === p.code; });
       if (S.bfilter === 'belegt' && !alle.length) return;
@@ -844,21 +1483,26 @@
       var zeilen = alle.filter(function (b) { return kopf || (b.nr + ' ' + b.name).toLowerCase().indexOf(q) >= 0; });
       if (!kopf && !zeilen.length) return;
       treffer++;
-      html += '<tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + esc(p.code) + (p.name ? ' – ' + esc(p.name) : '') + '</td></tr>';
+      html += '<div class="platzKasten' + (q && p.code.toLowerCase() === q ? ' genau' : '') + '"><table><tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + esc(mitName(p)) + '</td></tr>';
       if (!zeilen.length) {
-        html += '<tr class="tippbar" data-platz="' + esc(p.code) + '"><td class="klein" colspan="2">frei, nichts eingelagert</td></tr>';
+        html += '<tr class="tippbar" data-platz="' + esc(p.code) + '"><td class="klein" colspan="2">frei, nichts eingelagert</td></tr></table></div>';
         return;
       }
       zeilen.forEach(function (b) {
-        html += '<tr class="tippbar" data-platz="' + esc(p.code) + '" data-nr="' + esc(b.nr) + '"><td>' + esc(b.name) + '</td><td class="zahl">' + (b.menge > 0 ? esc(b.menge) + ' ' + esc(einh(b.menge, b.einheit)) : '') +
+        if (b.menge > 0 || b.anbruch.length) html += '<tr class="tippbar" data-platz="' + esc(p.code) + '" data-nr="' + esc(b.nr) + '"><td>' + esc(b.name) + '</td><td class="zahl">' + (b.einheit === 'Sack' ? (b.menge > 0 ? esc(b.menge + ' ' + b.einheit) : '') : wertZelle(b)) +
           (b.anbruch.length ? (b.menge > 0 ? '<br>' : '') + esc(b.anbruch.length + ' ' + einh(b.anbruch.length, 'Anbruchsack')) +
             '<br><span class="klein">' + esc(b.anbruch.map(kgText).join(', ')) + '</span>' : '') + '</td></tr>';
+        // Jede Anbruchpalette als eigene Zeile; Antippen wählt beim Buchen genau diese
+        b.anbruchPal.forEach(function (p) {
+          html += '<tr class="tippbar" data-platz="' + esc(b.platz) + '" data-nr="' + esc(b.nr) + '" data-saecke="' + p.saecke + '"><td>' + esc(b.name) + '<br><span class="klein">Anbruchpalette, ' + esc(saeckeText(p.saecke)) + '</span></td><td class="zahl"><b>' + esc(kgSchoen(p.kg)) + '</b></td></tr>';
+        });
       });
+      html += '</table></div>';
     });
-    $('bestandListe').innerHTML = treffer ? html + '</table><p class="klein">Zeile antippen, um dort zu buchen.</p>' : '<p class="klein">Keine Treffer</p>';
+    $('bestandListe').innerHTML = treffer ? (S.bfilter === 'frei' ? '' : summen('Material', q) + summen('Kartonagen', q)) + html + '<p class="klein">Zeile antippen, um dort zu buchen.</p>' : '<p class="klein">Keine Treffer</p>';
   }
 
-  function zumBuchen(platz, nr) {
+  function zumBuchen(platz, nr, saecke) {
     var p = S.stamm.plaetze.filter(function (x) { return x.code === platz; })[0];
     if (!p) { meldung('Lagerplatz ' + platz + ' ist nicht aktiv.', false); return; }
     zeigeTab('buchen');
@@ -868,12 +1512,28 @@
       var a = S.stamm.artikel.filter(function (x) { return x.nr === nr; })[0];
       if (a) feldArtikel.setzen(a);
     }
+    // Zeile einer Anbruchpalette angetippt: gleich diese wählen, sonst volle Paletten
+    setzePal(!!saecke);
+    if (saecke) { $('menge').value = saecke; aktualisieren(); }
   }
 
-  var verlaufDaten = [];
+  var verlaufDaten = [], verlaufLauf = 0;
+  /** Auswahl der Mitarbeiter, die im Verlauf vorkommen, plus "Alle". */
+  function verlaufNamen() {
+    server('getVerlaufNamen').then(function (namen) {
+      var wer = $('verlaufWer').value;
+      if (wer && namen.indexOf(wer) < 0) namen.push(wer);
+      $('verlaufWer').innerHTML = '<option value="">Alle</option>' + namen.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+      $('verlaufWer').value = wer;
+    }).catch(function () {});   // ohne Namen bleibt "Alle"
+  }
   function ladeVerlauf() {
+    var wer = $('verlaufWer').value, lauf = ++verlaufLauf;
+    $('verlaufWer').classList.toggle('gefiltert', !!wer);
+    $('verlaufText').textContent = wer ? 'Gefiltert: nur Buchungen von ' + wer + ' (die letzten 20)' : 'Die letzten 20 Buchungen aller Mitarbeiter';
     $('verlaufListe').innerHTML = '<p class="klein">Lade …</p>';
-    server('getLetzteBuchungen', 20).then(function (z) {
+    server('getLetzteBuchungen', 20, wer).then(function (z) {
+      if (lauf !== verlaufLauf) return;   // inzwischen anders gefiltert
       verlaufDaten = z;
       if (!z.length) { $('verlaufListe').innerHTML = '<p class="klein">Noch keine Buchungen.</p>'; return; }
       var farbe = { Einlagern: '#4cc479', Auslagern: '#ff8a7a', Anfangsbestand: '#b9a2ee', Storno: '#f0c24b' };
@@ -882,19 +1542,29 @@
         var mengeTxt = (r.aktion === 'Storno' || r.aktion === 'Anfangsbestand') && m > 0 ? '+' + r.menge : r.menge;
         var darf = r.aktion !== 'Storno' && !r.stornoVon && S.user && (r.wer === S.user.name || S.user.admin);
         return '<tr class="' + (r.stornoVon ? 'storniert' : '') + '"><td><b style="color:' + (farbe[r.aktion] || '#fff') + '">' + esc(r.aktion) + '</b> ' +
-          esc(mengeTxt) + ' ' + esc(einh(m, r.einheit)) + (r.kg ? ' ' + esc(kgText(r.kg)) : '') + ' ' + esc(r.name) +
+          esc(mengeTxt) + ' ' + esc(einh(m, r.einheit)) + (r.kg ? ' ' + esc(kgText(r.kg)) : '') + ' ' + esc(r.name) + esc(gesText(r)) +
           (r.verw ? ' <span class="klein">für ' + esc(r.verw) + '</span>' : '') +
-          '<br><span class="klein">' + esc(r.platz) + ' · ' + esc(r.wer) + ' · ' + esc(r.zeit) + '</span>' +
+          '<br><span class="klein">' + esc(platzText(r.platz)) + ' · ' + esc(r.wer) + ' · ' + esc(r.zeit) + '</span>' +
+          (r.weg ? '<br><span class="klein">Dabei entfernt: ' + esc(Object.keys(r.weg).map(function (k) { return r.weg[k] + ' ' + einh(r.weg[k], k); }).join(', ')) + '</span>' : '') +
           (r.stornoVon ? '<br><span class="stornoTag">storniert von ' + esc(r.stornoVon) + ' am ' + esc(r.stornoAm) + '</span>' : '') +
           (r.aktion === 'Storno' && r.stornoZu ? '<br><span class="klein">Gegenbuchung</span>' : '') +
           '</td><td class="zahl">' + (darf ? '<button type="button" class="stornoBtn" data-i="' + i + '">Stornieren</button>' : '') + '</td></tr>';
       }).join('') + '</table>';
-    }).catch(function (e) { $('verlaufListe').innerHTML = '<p class="klein">' + esc(e.message) + '</p>'; });
+    }).catch(function (e) { if (lauf === verlaufLauf) $('verlaufListe').innerHTML = '<p class="klein">' + esc(e.message) + '</p>'; });
+  }
+
+  /** Kilo bzw. Stück einer Buchung, z. B. " (2.700 kg)"; Minus nur, wo auch die Menge ein Vorzeichen hat. */
+  function gesText(r) {
+    var n = Number(r.kgGes || r.stueckGes || 0);
+    if (!n) return '';
+    if (r.einheit === 'Anbruchpalette') return ' (' + saeckeText(Number(r.saecke)) + ', ' + kgSchoen(Math.abs(n)) + ')';
+    var vz = r.aktion === 'Storno' || r.aktion === 'Anfangsbestand' ? (n > 0 ? '+' : '-') : '';
+    return ' (' + vz + (r.stueckGes ? stueckText(Math.abs(n)) : kgSchoen(Math.abs(n))) + ')';
   }
 
   function stornoFrage(r) {
     var m = Number(String(r.menge).replace(',', '.'));
-    var text = r.aktion + ' ' + r.menge + ' ' + einh(m, r.einheit) + (r.kg ? ' ' + kgText(r.kg) : '') + ' ' + r.name + ' auf ' + r.platz + ' vom ' + r.zeit + ' (' + r.wer + ') wird rückgängig gemacht.';
+    var text = r.aktion + ' ' + r.menge + ' ' + einh(m, r.einheit) + (r.kg ? ' ' + kgText(r.kg) : '') + ' ' + r.name + gesText(r) + ' auf ' + r.platz + ' vom ' + r.zeit + ' (' + r.wer + ') wird rückgängig gemacht.';
     dialog('Buchung stornieren?', text, 'Es wird eine Gegenbuchung gespeichert. Die ursprüngliche Buchung bleibt sichtbar und wird als storniert markiert.', 'Stornieren', 'aus')
       .then(function (ja) {
         if (!ja) return;
@@ -902,39 +1572,275 @@
         server('stornieren', { name: S.user.name, pin: S.user.pin, geraet: geraetId(), zeile: r.zeile })
           .then(function (res) { meldung('✓ ' + res.text, true); return ladeBestand(); })
           .catch(function (e) { meldung(e.message, false); })
-          .then(ladeVerlauf);
+          .then(function () { verlaufNamen(); ladeVerlauf(); });
       });
   }
 
-  // ---------- Neu anlegen ----------
-  /** Felder unter "Neu" leeren und rote Markierungen zurücksetzen. */
-  function neuLeeren() {
-    $('neuCode').value = ''; $('neuBez').value = ''; $('neuSack').value = '25';
-    ['neuCode', 'neuBez', 'neuSack'].forEach(function (id) { delete $(id).dataset.beruehrt; });
-    S.neuVersuch = false;
+  // ---------- Artikel (Material und Verpackung) anlegen und ändern ----------
+  function rotAb(id, versuch) { return versuch || $(id).dataset.beruehrt === '1'; }
+  function felderLeeren(ids) { ids.forEach(function (id) { $(id).value = ''; delete $(id).dataset.beruehrt; }); }
+  function zahlFeld(n) { return n ? String(Math.round(n * 100) / 100).replace('.', ',') : ''; }
+
+  /** Gewählte Verpackung. Bei Kartonagen gibt es nichts zu wählen, da entfällt die Liste. */
+  function matVerpackung() { return S.matTyp === 'Kartonagen' ? 'Kartonagen' : $('matVerp').value; }
+  function matTypSetzen(t) {
+    S.matTyp = t;
+    document.querySelectorAll('#matTyp button').forEach(function (b) { b.classList.toggle('aktiv', b.dataset.t === t); });
+    $('matNameZusatz').textContent = t === 'Kartonagen' ? 'Größe' : 'Materialnummer';
+    zeigen($('matVerpBox'), t === 'Material');
   }
 
-  function neuPruefen() {
-    var art = $('neuTyp').value === 'Artikel';
-    var code = $('neuCode').value.trim(), bez = $('neuBez').value.trim();
-    var farben = $('neuLager').value === 'Farbenlager';
-    zeigen($('neuSackBox'), art && farben);
-    var doppelt = false;
-    if (code) {
-      var k = code.toLowerCase();
-      doppelt = art
-        ? S.stamm.artikel.some(function (a) { return a.name.toLowerCase() === k; })
-        : S.stamm.plaetze.some(function (p) { return p.code.toLowerCase() === k; });
+  /** Formular leeren; mit Material m zum Ändern füllen. */
+  function matLeeren(m) {
+    felderLeeren(['matName', 'matSack', 'matAnzahl', 'matGewicht']);
+    S.matVersuch = false;
+    S.matAlt = m || null;
+    S.matRechnet = '';   // welches Feld die App ausrechnet: 'matAnzahl', 'matGewicht' oder keins
+    $('matTitel').textContent = m ? 'Artikel ändern' : 'Artikel anlegen';
+    $('matName').readOnly = !!m;
+    $('btnMat').textContent = m ? 'Änderung speichern' : 'Anlegen';
+    zeigen($('matAbbruch'), !!m);
+    matTypSetzen(m && m.verpackung === 'Kartonagen' ? 'Kartonagen' : 'Material');
+    $('matVerp').value = '';
+    if (m) {
+      $('matName').value = m.name;
+      if (S.matTyp === 'Material') $('matVerp').value = m.verpackung || '';
+      $('matSack').value = zahlFeld(m.sackKg);
+      $('matAnzahl').value = zahlFeld(m.saecke);
+      $('matGewicht').value = zahlFeld(m.gewicht);
+      if (m.saecke && m.verpackung === 'Säcke auf Palette' && !matWiderspruch(m)) S.matRechnet = 'matGewicht';
     }
-    $('neuHinweis').textContent = doppelt ? code + ' gibt es schon' : '';
-    zeigen($('neuHinweis'), doppelt);
-    var kgOkNeu = !(art && farben) || zahl($('neuSack').value) > 0;
-    // Rot erst, wenn das Feld schon mal bearbeitet wurde oder jemand auf den grauen Knopf getippt hat
-    function rot(id) { return S.neuVersuch || $(id).dataset.beruehrt === '1'; }
-    $('neuCode').classList.toggle('fehlt', !code && rot('neuCode'));
-    $('neuBez').classList.toggle('fehlt', !art && !bez && rot('neuBez'));
-    $('neuSack').classList.toggle('fehlt', !kgOkNeu && rot('neuSack'));
-    $('btnNeu').disabled = S.busy || !code || doppelt || (!art && !bez) || !kgOkNeu;
+    matPruefen();
+  }
+
+  /** Säcke pro Palette und Palettengewicht: das zuletzt nicht getippte Feld ausrechnen. */
+  function matRechnen() {
+    if (matVerpackung() !== 'Säcke auf Palette' || !S.matRechnet) return;
+    var sack = zahl($('matSack').value), wert = '';
+    if (S.matRechnet === 'matGewicht') {
+      var n = zahl($('matAnzahl').value);
+      if (sack > 0 && n > 0) wert = zahlFeld(sack * n);
+    } else {
+      var kg = zahl($('matGewicht').value);
+      if (sack > 0 && kg > 0) wert = zahlFeld(kg / sack);
+    }
+    $(S.matRechnet).value = wert;
+  }
+
+  function matPruefen() {
+    var verp = matVerpackung(), name = $('matName').value.trim();
+    var aufPal = verp === 'Säcke auf Palette', octa = verp === 'Octabin', karton = verp === 'Kartonagen', einzeln = verp === 'Einzelsäcke';
+    zeigen($('matSackBox'), aufPal || einzeln);
+    zeigen($('matAnzahlBox'), aufPal || karton);
+    zeigen($('matAnzahlHinweis'), aufPal);
+    zeigen($('matGewichtBox'), aufPal || octa);
+    $('matAnzahlLabel').innerHTML = karton ? 'Stückzahl pro Palette <span class="klein">(freiwillig)</span>' : 'Säcke pro Palette';
+    $('matAnzahl').placeholder = karton ? 'z. B. 500' : 'z. B. 54';
+    $('matGewichtLabel').innerHTML = (octa ? 'Gewicht pro Octabin in kg' : 'Gewicht der Palette in kg') + (aufPal ? '' : ' <span class="klein">(freiwillig)</span>');
+    $('matGewicht').placeholder = octa ? 'z. B. 1000' : 'z. B. 1350';
+    $('matName').placeholder = verp ? VERPACKUNG[verp].beispiel : 'Name des Materials';
+    $('matVerpHinweis').textContent = verp ? 'Gehört auf einen ' + VERPACKUNG[verp].platz + '.' : 'Bitte wählen, dann erscheinen die passenden Felder.';
+
+    var doppelt = !S.matAlt && !!name && S.stamm.artikel.some(function (a) { return a.name.toLowerCase() === name.toLowerCase(); });
+    $('matNameHinweis').textContent = doppelt ? name + ' gibt es schon. Zum Ändern unten in der Liste antippen.' : '';
+    zeigen($('matNameHinweis'), doppelt);
+
+    var sack = zahl($('matSack').value), anz = zahl($('matAnzahl').value), kg = zahl($('matGewicht').value);
+    var sackOk = !(aufPal || einzeln) || (sack > 0 && sack <= 1500);
+    var hatKg = !!$('matGewicht').value.trim(), hatAnz = !!$('matAnzahl').value.trim();
+    var fehler = '', rechnung = '', gewichtOk = true, anzahlOk = true, passtNicht = false;
+    if (aufPal) {
+      anzahlOk = hatAnz && anz > 0 && Math.abs(anz - Math.round(anz)) < 0.0001;
+      gewichtOk = hatKg && kg > 0 && kg <= 5000;
+      if (sackOk && hatKg && kg > 0 && Math.abs(kg / sack - Math.round(kg / sack)) >= 0.0001) {
+        anzahlOk = false; passtNicht = true;
+        fehler = kgSchoen(kg) + ' geteilt durch ' + kgSchoen(sack) + ' ergibt keine ganze Zahl von Säcken. Bitte Sackgewicht oder Palettengewicht prüfen.';
+      } else if (hatAnz && !anzahlOk) fehler = 'Säcke pro Palette muss eine ganze Zahl ab 1 sein.';
+      else if (sackOk && anzahlOk && gewichtOk && Math.abs(Math.round(anz) * sack - kg) > 0.01) {
+        passtNicht = true;
+        fehler = 'Passt nicht zusammen: ' + Math.round(anz) + ' Säcke × ' + kgSchoen(sack) + ' = ' + kgSchoen(rund(Math.round(anz) * sack)) + ', eingetragen sind aber ' + kgSchoen(kg) + '. Entweder stimmen die Säcke pro Palette nicht oder das Gewicht der Palette. Bitte das falsche Feld ändern.';
+      } else if (sackOk && anzahlOk && gewichtOk) rechnung = Math.round(anz) + ' Säcke × ' + kgSchoen(sack) + ' = ' + kgSchoen(kg) + ' pro Palette';
+    } else if (karton) {
+      anzahlOk = !hatAnz || (anz >= 1 && anz <= 100000 && Math.floor(anz) === anz);
+      if (!anzahlOk) fehler = 'Die Stückzahl muss eine ganze Zahl ab 1 sein.';
+    } else if (octa) {
+      gewichtOk = !hatKg || (kg > 0 && kg <= 5000);
+      if (!hatKg) rechnung = 'Ohne Gewicht zählt diese Ware später nicht in der Kilo-Summe mit.';
+    }
+    if (!fehler && hatKg && !(kg > 0 && kg <= 5000) && !einzeln && verp) fehler = 'Das Gewicht muss über 0 und höchstens 5.000 kg sein.';
+    if (!fehler && !sackOk && $('matSack').value.trim()) fehler = 'Das Sackgewicht muss über 0 und höchstens 1.500 kg sein.';
+    $('matHinweis').textContent = fehler;
+    zeigen($('matHinweis'), !!fehler);
+    $('matRechnung').textContent = rechnung;
+    zeigen($('matRechnung'), !!rechnung && !fehler);
+
+    $('matName').classList.toggle('fehlt', doppelt || (!name && rotAb('matName', S.matVersuch)));
+    $('matVerp').classList.toggle('fehlt', !verp && S.matVersuch);
+    $('matSack').classList.toggle('fehlt', !sackOk && rotAb('matSack', S.matVersuch));
+    $('matAnzahl').classList.toggle('fehlt', passtNicht || (!anzahlOk && (hatAnz || S.matVersuch)));
+    $('matGewicht').classList.toggle('fehlt', passtNicht || (!gewichtOk && (hatKg || S.matVersuch)));
+    $('btnMat').disabled = S.busy || !name || doppelt || !verp || !sackOk || !anzahlOk || !gewichtOk || passtNicht;
+  }
+
+  /**
+   * Passen Säcke pro Palette, Sackgewicht und Palettengewicht zusammen? Sonst der Grund als Text.
+   * In der App kann das nicht entstehen, nur wenn jemand direkt in der Tabelle etwas Falsches einträgt.
+   */
+  function matWiderspruch(a) {
+    if (!a || a.verpackung !== 'Säcke auf Palette' || !a.sackKg) return '';
+    var krumm = Math.abs(a.gewicht / a.sackKg - Math.round(a.gewicht / a.sackKg)) >= 0.0001;
+    if (!a.saecke || Math.abs(a.saecke - Math.round(a.saecke)) >= 0.0001) {
+      if (a.gewicht && krumm) return kgSchoen(a.gewicht) + ' geteilt durch ' + kgSchoen(a.sackKg) + ' ergibt keine ganze Zahl von Säcken';
+      return a.saecke ? 'Säcke pro Palette ist keine ganze Zahl' : '';
+    }
+    var soll = rund(a.saecke * a.sackKg);
+    return Math.abs(soll - a.gewicht) > 0.01 ? saeckeText(a.saecke) + ' × ' + kgSchoen(a.sackKg) + ' = ' + kgSchoen(soll) + ', eingetragen sind aber ' + kgSchoen(a.gewicht) : '';
+  }
+  /** Warnung vor dem Buchen, steht vor einer anderen Warnung. */
+  function mitWiderspruch(a, warn) {
+    var w = matWiderspruch(a);
+    return w ? 'Achtung: Die Palettenangaben passen nicht zusammen. ' + w + '. Bitte vorher prüfen lassen, sonst stimmt der Bestand nicht.' + (warn ? ' ' + warn : '') : warn;
+  }
+
+  function matText(a) {
+    if (!a.verpackung) return 'Verpackung noch nicht eingetragen';
+    if (a.verpackung === 'Einzelsäcke') return 'Einzelsäcke (Farbe), ' + kgSchoen(a.sackKg) + ' pro Sack';
+    if (a.verpackung === 'Säcke auf Palette' && !a.saecke) return 'Säcke auf Palette, Säcke pro Palette fehlt noch';
+    if (a.verpackung === 'Säcke auf Palette') return a.saecke + ' Säcke × ' + kgSchoen(a.sackKg) + ' = ' + kgSchoen(a.gewicht) + ' pro Palette';
+    if (a.verpackung === 'Kartonagen') return a.saecke ? a.saecke.toLocaleString('de-DE') + ' Stück pro Palette' : 'ohne Stückzahl';
+    return 'Octabin, ' + (a.gewicht ? kgSchoen(a.gewicht) : 'ohne Gewicht');
+  }
+
+  /** Fehlt noch eine Pflichtangabe? Ohne Verpackung lässt sich der Artikel nicht buchen. */
+  function matOffen(a) { return !a.verpackung || !!matWiderspruch(a) || (a.verpackung === 'Säcke auf Palette' && !a.saecke); }
+
+  function zeigeMaterial() {
+    var offen = S.stamm.artikel.filter(matOffen).length;
+    if (!offen) S.nurOffene = false;
+    $('matNurOffene').textContent = S.nurOffene ? 'Alle Artikel zeigen' : 'Nur unvollständige oder falsche zeigen (' + offen + ')';
+    zeigen($('matNurOffene'), offen > 0);
+    var q = $('matSuche').value.trim().toLowerCase();
+    var l = S.stamm.artikel.filter(function (a) { return a.name.toLowerCase().indexOf(q) >= 0 && (!S.nurOffene || matOffen(a)); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { numeric: true }); });
+    var gruppe = '';
+    // Widersprüchliche Angaben ganz oben, dann Material, dann Kartonagen
+    function rang(a) { return matWiderspruch(a) ? 0 : a.lager === 'Verpackung' ? 2 : 1; }
+    l.sort(function (a, b) { return rang(a) - rang(b); });
+    $('matListe').innerHTML = l.length ? '<table>' + l.map(function (a) {
+      var falsch = matWiderspruch(a), g = ['Bitte prüfen', 'Material', 'Kartonagen'][rang(a)];
+      var kopf = g === gruppe ? '' : '<tr class="gruppe"><td colspan="2">' + g + '</td></tr>';
+      gruppe = g;
+      return kopf + '<tr class="tippbar" data-nr="' + esc(a.nr) + '"><td><b>' + esc(a.name) + '</b><br>' + (falsch ? '<span class="falsch">Passt nicht zusammen: ' + esc(falsch) + '</span>' : '<span class="klein">' + esc(matText(a)) + '</span>') + '</td><td class="zahl"><button type="button" class="stornoBtn" style="color:#f4f7f8;border-color:#555e63">Ändern</button></td></tr>';
+    }).join('') + '</table>' : '<p class="klein">' + (q ? 'Keine Treffer' : 'Noch kein Artikel angelegt') + '</p>';
+  }
+
+  function matSpeichern() {
+    if ($('btnMat').disabled) return;
+    var verp = matVerpackung(), aufPal = verp === 'Säcke auf Palette';
+    S.busy = true; $('btnMat').disabled = true;
+    server('materialSpeichern', {
+      name: S.user.name, pin: S.user.pin, alt: S.matAlt ? S.matAlt.nr : '',
+      material: $('matName').value.trim(), verpackung: verp,
+      sackKg: aufPal || verp === 'Einzelsäcke' ? $('matSack').value : '',
+      saecke: aufPal || verp === 'Kartonagen' ? $('matAnzahl').value : '',
+      gewicht: aufPal || verp === 'Octabin' ? $('matGewicht').value : ''
+    }).then(function (r) {
+      meldung('✓ ' + r.text, true);
+      matLeeren();
+      return stammNeu();
+    }).catch(function (e) { meldung(e.message, false); })
+      .then(function () { S.busy = false; matPruefen(); zeigeMaterial(); });
+  }
+
+  /** Stammdaten neu holen. Eine Auswahl unter "Buchen" wird geleert, sie könnte veraltet sein. */
+  function stammNeu() {
+    return server('getStammdaten').then(function (st) {
+      S.stamm = st;
+      feldPlatz.setzen(null); feldArtikel.setzen(null);
+    });
+  }
+
+  // ---------- Lagerort anlegen, ändern ----------
+  /** Formular leeren; mit Platz p zum Ändern füllen. */
+  function ortLeeren(p) {
+    felderLeeren(['ortCode', 'ortBez']);
+    S.ortVersuch = false;
+    S.ortAlt = p || null;
+    $('ortTitel').textContent = p ? 'Lagerort ' + p.code + ' ändern' : 'Lagerort anlegen';
+    $('btnOrt').textContent = p ? 'Änderung speichern' : 'Anlegen';
+    zeigen($('ortAbbruch'), !!p);
+    if (p) { $('ortCode').value = p.code; $('ortBez').value = p.name; $('ortArt').value = p.lager; }
+    ortPruefen();
+  }
+
+  function ortPruefen() {
+    var code = $('ortCode').value.trim(), bez = $('ortBez').value.trim();
+    var alt = S.ortAlt;
+    var doppelt = !!code && S.stamm.plaetze.some(function (p) { return p !== alt && p.code.toLowerCase() === code.toLowerCase(); });
+    $('ortHinweis').textContent = doppelt ? code + ' gibt es schon. ' + (alt ? 'Bitte einen anderen Namen nehmen.' : 'Zum Ändern unten in der Liste antippen.') : '';
+    zeigen($('ortHinweis'), doppelt);
+    $('ortVorschau').textContent = code && bez ? 'So steht es in der App: ' + mitName({ code: code, name: bez }) : 'Steht später in Klammern hinter dem Platz.';
+    $('ortCode').classList.toggle('fehlt', doppelt || (!code && rotAb('ortCode', S.ortVersuch)));
+    // Was dort gelagert wird, ist bei vorhandenen Plätzen nur änderbar, solange sie leer sind
+    var liegt = alt ? belegtText(alt.code) : 'frei';
+    if (liegt !== 'frei') $('ortArt').value = alt.lager;
+    $('ortArt').disabled = liegt !== 'frei';
+    $('ortArtHinweis').textContent = 'Erst änderbar, wenn der Platz leer ist. Dort liegt: ' + liegt;
+    zeigen($('ortArtHinweis'), liegt !== 'frei');
+    var gleich = !!alt && code === alt.code && bez === alt.name && $('ortArt').value === alt.lager;
+    $('btnOrt').disabled = S.busy || !code || doppelt || gleich;
+  }
+
+  function zeigeOrte() {
+    var q = $('ortSuche').value.trim().toLowerCase();
+    var l = S.stamm.plaetze.filter(function (p) { return mitName(p).toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return a.code.localeCompare(b.code, 'de', { numeric: true }); });
+    var art = { Lager: 'Material oder Kartonagen', Farbenlager: 'Einzelsäcke (Farbe)' };
+    $('ortListe').innerHTML = l.length ? '<table>' + l.map(function (p) {
+      return '<tr class="tippbar" data-code="' + esc(p.code) + '"><td><b>' + esc(mitName(p)) + '</b><br><span class="klein">' + esc(art[p.lager] || p.lager) + '</span></td><td class="zahl"><button type="button" class="stornoBtn" style="color:#f4f7f8;border-color:#555e63">Ändern</button></td></tr>';
+    }).join('') + '</table>' : '<p class="klein">Keine Treffer</p>';
+  }
+
+  function ortSpeichern() {
+    if ($('btnOrt').disabled) return;
+    var alt = S.ortAlt;
+    if (!alt) { ortSenden(); return; }
+    var neu = { code: $('ortCode').value.trim(), name: $('ortBez').value.trim() };
+    // Bestand vorher frisch holen, damit in der Rückfrage steht, was wirklich dort liegt
+    S.busy = true; $('btnOrt').disabled = true;
+    ladeBestand().catch(function () {}).then(function () {
+      S.busy = false; ortPruefen();
+      if ($('btnOrt').disabled) { meldung('Auf ' + alt.code + ' liegt inzwischen Ware.', false); return false; }
+      var liegt = belegtText(alt.code), warn = [];
+      if ($('ortArt').value !== alt.lager) warn.push('Gelagert wird dort künftig: ' + $('ortArt').selectedOptions[0].textContent + '.');
+      if (neu.code !== alt.code) warn.push((liegt === 'frei' ? 'Der Verlauf steht' : 'Dort liegt: ' + liegt + '. Bestand und Verlauf stehen') + ' danach unter ' + neu.code + '.');
+      var gleicherName = mitName(neu) === mitName(alt);
+      return dialog('Lagerort ändern?', 'Möchtest du den Lagerort „' + mitName(alt) + '“ wirklich ' + (gleicherName ? '' : 'in „' + mitName(neu) + '“ ') + 'ändern?',
+        warn.join(' '), 'Ändern', '');
+    }).then(function (ja) { if (ja) ortSenden(); });
+  }
+
+  function ortSenden() {
+    S.busy = true; $('btnOrt').disabled = true;
+    server('anlegen', {
+      name: S.user.name, pin: S.user.pin, typ: 'Lagerplatz', alt: S.ortAlt ? S.ortAlt.code : '',
+      code: $('ortCode').value.trim(), bezeichnung: $('ortBez').value.trim(), lager: $('ortArt').value
+    }).then(function (r) {
+      meldung('✓ ' + r.text, true);
+      ortLeeren();
+      return stammNeu().then(ladeBestand);
+    }).catch(function (e) { meldung(e.message, false); })
+      .then(function () { S.busy = false; ortPruefen(); zeigeOrte(); });
+  }
+
+  /** Tipp auf den grauen Knopf: rot zeigen, was noch fehlt. */
+  function grauerKnopf(tabId, knopfId, zeigFehler) {
+    $(tabId).addEventListener('click', function (e) {
+      var b = $(knopfId);
+      if (e.target.closest('button, input, select') || !b.disabled || S.busy) return;
+      var r = b.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) zeigFehler();
+    });
   }
 
   // ---------- Anmeldung ----------
@@ -943,14 +1849,15 @@
     zeigen($('seiteApp'), true);
     zeigen($('abmelden'), !S.demo);
     zeigen($('demoBanner'), S.demo);
-    $('werName').textContent = S.user.name;
+    $('werName').textContent = (S.user.admin ? 'Admin ' : '') + S.user.name;   // nur Anzeige, gebucht wird mit dem Namen
     $('alsName').textContent = S.user.name;
     zeigen($('btnAnf'), S.user.darfAnfangsbestand);
     zeigen($('btnEin'), !!S.user.darfEinlagern);
     zeigen($('btnAus'), !!S.user.darfAuslagern);
-    zeigen($('tabNeu'), !!S.user.darfStammdaten);
-    ladeVerwendungen();
-    ladeBestand().catch(function (e) { meldung(e.message, false); });
+    zeigen($('tabMaterial'), !!S.user.darfMaterial);
+    zeigen($('tabLagerort'), !!S.user.darfStammdaten);
+    $('verlaufWer').value = '';
+    zeigeTab('bestand');   // für alle zuerst der Bestand, er wird dabei geladen
   }
 
   function zeigeLogin() {
@@ -963,7 +1870,7 @@
   }
 
   function benutzer(u, pin) {
-    return { name: u.name, pin: pin, darfAnfangsbestand: u.darfAnfangsbestand, darfStammdaten: u.darfStammdaten,
+    return { name: u.name, pin: pin, darfAnfangsbestand: u.darfAnfangsbestand, darfStammdaten: u.darfStammdaten, darfMaterial: !!u.darfMaterial,
       darfEinlagern: u.darfEinlagern, darfAuslagern: u.darfAuslagern, admin: !!u.admin };
   }
 
@@ -989,7 +1896,6 @@
     }).then(function (u) {
       S.user = benutzer(u, '');
       feldPlatz.setzen(null); feldArtikel.setzen(null);
-      zeigeTab('buchen');
       zeigeApp();
       meldung('Demo-Modus: nichts wird gespeichert', true);
     });
@@ -997,6 +1903,7 @@
 
   // ---------- Start ----------
   function start() {
+    $('version').textContent = 'Version ' + APP_VERSION;
     document.querySelectorAll('.tabs button').forEach(function (b) {
       b.addEventListener('click', function () { zeigeTab(b.dataset.tab); });
     });
@@ -1009,9 +1916,12 @@
     });
     $('dlgOk').addEventListener('click', function () { dialogZu(true); });
     $('dlgAb').addEventListener('click', function () { dialogZu(false); });
+    waechterAn();
+    document.addEventListener('pointerup', waechterAn);
     $('minus').addEventListener('click', function () { $('menge').value = Math.max(1, (parseInt($('menge').value, 10) || 1) - 1); aktualisieren(); });
     $('plus').addEventListener('click', function () { $('menge').value = Math.max(0, parseInt($('menge').value, 10) || 0) + 1; aktualisieren(); });
     $('menge').addEventListener('input', aktualisieren);
+    $('oktKg').addEventListener('input', function () { S.oktSelbst = true; aktualisieren(); });
     // Tipp auf einen grauen Knopf: merken, was der Nutzer wollte, und dann rot zeigen, was fehlt
     $('tab-buchen').addEventListener('click', function (e) {
       if (e.target.closest('button, input, .liste')) return;
@@ -1037,14 +1947,19 @@
         zeigeBestand();
       });
     });
+    // Gesamtlisten sind beim Öffnen der App zu. Merken, welche aufgeklappt wurde, sonst geht sie beim nächsten Laden des Bestands wieder zu
+    $('bestandListe').addEventListener('toggle', function (e) { if (e.target.dataset.art) S.summenAuf[e.target.dataset.art] = e.target.open; }, true);
     $('bestandListe').addEventListener('click', function (e) {
       var tr = e.target.closest('tr.tippbar');
-      if (tr) zumBuchen(tr.dataset.platz, tr.dataset.nr);
+      if (tr) zumBuchen(tr.dataset.platz, tr.dataset.nr, tr.dataset.saecke);
     });
+    $('verlaufWer').addEventListener('change', ladeVerlauf);
     $('verlaufListe').addEventListener('click', function (e) {
       var b = e.target.closest('.stornoBtn');
       if (b) stornoFrage(verlaufDaten[Number(b.dataset.i)]);
     });
+    $('palVoll').addEventListener('click', function () { if (S.pal) setzePal(false); });
+    $('palAnbruch').addEventListener('click', function () { if (!S.pal) setzePal(true); });
     $('artVoll').addEventListener('click', function () { setzeAnbruch(false); });
     $('artAnbruch').addEventListener('click', function () { setzeAnbruch(true); });
     $('kg').addEventListener('input', aktualisieren);
@@ -1056,51 +1971,66 @@
         aktualisieren();
       });
     });
-    ['neuCode', 'neuBez', 'neuSack'].forEach(function (id) {
-      $(id).addEventListener('input', function () { $(id).dataset.beruehrt = '1'; neuPruefen(); });
+    $('matVerp').innerHTML = '<option value="">Bitte wählen …</option>' + Object.keys(VERPACKUNG).filter(function (v) { return v !== 'Kartonagen'; }).map(function (v) { return '<option value="' + v + '">' + (VERPACKUNG[v].anzeige || v) + '</option>'; }).join('');
+    ['matName', 'matSack', 'matAnzahl', 'matGewicht'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        $(id).dataset.beruehrt = '1';
+        if (id === 'matAnzahl') S.matRechnet = 'matGewicht';
+        if (id === 'matGewicht') S.matRechnet = 'matAnzahl';
+        matRechnen();
+        matPruefen();
+      });
     });
-    $('tab-neu').addEventListener('click', function (e) {
-      var b = $('btnNeu');
-      if (e.target.closest('button, input, select') || !b.disabled || S.busy) return;
-      var r = b.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        S.neuVersuch = true;
-        neuPruefen();
-      }
+    // Andere Verpackung, andere Felder: nichts Falsches mitnehmen, übliche Gewichte vorschlagen
+    function verpackungGewechselt() {
+      felderLeeren(['matSack', 'matAnzahl', 'matGewicht']);
+      S.matRechnet = '';
+      S.matVersuch = false;
+      var g = matVerpackung();
+      if (g === 'Octabin') $('matGewicht').value = '1000';
+      if (g === 'Säcke auf Palette' || g === 'Einzelsäcke') $('matSack').value = '25';
+      matPruefen();
+    }
+    $('matVerp').addEventListener('change', verpackungGewechselt);
+    document.querySelectorAll('#matTyp button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (S.busy || S.matTyp === b.dataset.t) return;
+        matTypSetzen(b.dataset.t);
+        $('matVerp').value = '';
+        verpackungGewechselt();
+      });
     });
-    $('neuLager').addEventListener('change', neuPruefen);
-    $('neuTyp').addEventListener('change', function () {
-      var art = $('neuTyp').value === 'Artikel';
-      $('neuCodeLabel').innerHTML = (art ? 'Artikel (Bezeichnung / Materialnummer)' : 'Lagerplatz-Code') + ' <span class="pflicht">*</span>';
-      $('neuCode').placeholder = art ? 'z. B. Terluran GP35 rot' : 'z. B. A4';
-      zeigen($('neuBezBox'), !art);
-      // Beim Wechsel Artikel/Lagerplatz nichts mitnehmen: Felder leeren, Warnungen zurücksetzen
-      neuLeeren();
-      $('neuLager').value = 'Lager';
-      neuPruefen();
+    $('btnMat').addEventListener('click', matSpeichern);
+    $('matAbbruch').addEventListener('click', function () { matLeeren(); });
+    $('matSuche').addEventListener('input', zeigeMaterial);
+    $('matNurOffene').addEventListener('click', function () { S.nurOffene = !S.nurOffene; zeigeMaterial(); });
+    $('matListe').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr.tippbar');
+      var a = tr && S.stamm.artikel.filter(function (x) { return x.nr === tr.dataset.nr; })[0];
+      if (a && !S.busy) { matLeeren(a); window.scrollTo(0, 0); }
     });
-    $('btnNeu').addEventListener('click', function () {
-      if ($('btnNeu').disabled) return;
-      S.busy = true; $('btnNeu').disabled = true;
-      server('anlegen', {
-        name: S.user.name, pin: S.user.pin, typ: $('neuTyp').value,
-        code: $('neuCode').value, bezeichnung: $('neuBez').value, lager: $('neuLager').value, sackKg: $('neuSack').value
-      }).then(function (r) {
-        meldung('✓ ' + r.text, true);
-        neuLeeren();
-        return server('getStammdaten').then(function (st) { S.stamm = st; });
-      }).catch(function (e) { meldung(e.message, false); })
-        .then(function () { S.busy = false; neuPruefen(); });
+    grauerKnopf('tab-material', 'btnMat', function () { S.matVersuch = true; matPruefen(); });
+    ['ortCode', 'ortBez'].forEach(function (id) {
+      $(id).addEventListener('input', function () { $(id).dataset.beruehrt = '1'; ortPruefen(); });
     });
+    $('ortArt').addEventListener('change', ortPruefen);
+    $('btnOrt').addEventListener('click', ortSpeichern);
+    $('ortAbbruch').addEventListener('click', function () { ortLeeren(); });
+    $('ortSuche').addEventListener('input', zeigeOrte);
+    $('ortListe').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr.tippbar');
+      var p = tr && S.stamm.plaetze.filter(function (x) { return x.code === tr.dataset.code; })[0];
+      if (p && !S.busy) { ortLeeren(p); window.scrollTo(0, 0); }
+    });
+    grauerKnopf('tab-lagerort', 'btnOrt', function () { S.ortVersuch = true; ortPruefen(); });
 
     server('getStammdaten').then(function (st) {
       S.stamm = st;
       zeigen($('laden'), false);
       bauFormular();
-      bauVerwendung();
-      neuPruefen();
       var gespeichert = null;
       try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER + '.user')); } catch (e) {}
+      neueVersionMelden(!!gespeichert);
       if (gespeichert && st.mitarbeiter.indexOf(gespeichert.name) >= 0) {
         // PIN noch einmal prüfen, falls sie in der Tabelle geändert wurde
         server('login', gespeichert.name, gespeichert.pin).then(function (u) {
