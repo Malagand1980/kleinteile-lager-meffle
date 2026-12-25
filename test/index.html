@@ -130,6 +130,8 @@
   /* Erweiterungen Dez 2026 */
   .such input { padding-right: 40px; text-overflow: ellipsis; }
   .such .suche { display: none; }
+  .such .anzeige { display: none; width: 100%; font-size: 18px; line-height: 1.3; padding: 12px 40px 12px 12px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text-white); cursor: pointer; overflow-wrap: anywhere; }
+  .such .anzeige small { display: block; font-size: 16px; color: var(--text-muted); margin-top: 2px; }
   .such .liste { position: static; margin-top: 4px; max-height: 240px; overscroll-behavior: contain; }
   .alsWer { font-size: 19px; padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; background: #1d4f7c; color: #fff; text-align: center; }
   .hinweis { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
@@ -476,6 +478,22 @@
   function suchfeld(rootId, quelle, anzeigen, gewaehlt) {
     var root = $(rootId), inp = root.querySelector('input'), liste = root.querySelector('.liste'), x = root.querySelector('.x');
     var api = { wert: null, offen: false };
+    // Gewählter Eintrag in voller Länge, mit Zeilenumbruch (ein Eingabefeld schneidet langen Text ab)
+    var anzeige = document.createElement('div');
+    anzeige.className = 'anzeige';
+    root.insertBefore(anzeige, inp.nextSibling);
+    function ruhe() {
+      var ja = !!api.wert && liste.style.display !== 'block' && document.activeElement !== inp;
+      if (ja) { var a = anzeigen(api.wert); anzeige.innerHTML = '<b>' + esc(a.titel) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : ''); }
+      anzeige.style.display = ja ? 'block' : 'none';
+      if (ja) inp.style.display = 'none';
+      else if (!TOUCH || !suche || suche.style.display !== 'block') inp.style.display = '';
+    }
+    anzeige.addEventListener('click', function () {
+      anzeige.style.display = 'none';
+      inp.style.display = '';
+      if (TOUCH) inp.click(); else inp.focus();
+    });
     var suche = TOUCH ? suchzeile() : inp;   // hier wird getippt
     /** Womit das Eingetippte verglichen wird: beim Platz nur die Nummer, ohne die Beschreibung. */
     function kurz(it) { var a = anzeigen(it); return (a.kurz || a.titel).toLowerCase(); }
@@ -517,6 +535,7 @@
       x.style.display = it ? 'block' : 'none';
       inp.blur();
       if (TOUCH) { suche.blur(); suche.ruhe(); }
+      ruhe();
       gewaehlt(it);
     }
     if (!TOUCH) {
@@ -531,6 +550,7 @@
         setTimeout(function () {
           liste.style.display = 'none';
           if (!api.wert && !exakt()) inp.value = '';
+          ruhe();
         }, 150);
       });
     }
@@ -558,6 +578,7 @@
         s.blur();
         s.ruhe();
         liste.style.display = 'none';
+        ruhe();
       }
       /** Liste zwischen Kopfzeile und Tastatur (oder unterem Rand) einpassen. */
       function einpassen() {
@@ -595,6 +616,7 @@
     x.addEventListener('click', function () { waehle(null); });
     api.setzen = waehle;
     api.neuZeigen = function () { if (api.wert) waehle(api.wert); };
+    api.ruhe = ruhe;
     return api;
   }
 
