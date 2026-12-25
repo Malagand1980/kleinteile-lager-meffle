@@ -290,7 +290,7 @@
         <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. RK51">
         <div class="hinweis warn versteckt" id="ortHinweis"></div>
         <label for="ortBez">Beschreibung <span class="klein">(freiwillig)</span></label>
-        <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. Regal Kleinteile 51">
+        <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. Regalfach Kleinteile 51">
         <div class="hinweis" id="ortVorschau">Steht später in Klammern hinter dem Platz.</div>
         <button class="gross primär" id="btnOrt" disabled>Anlegen</button>
         <button class="zweit versteckt" id="ortAbbruch" type="button">Abbrechen, doch nicht ändern</button>
@@ -374,7 +374,7 @@
   var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', modus: 'karton', artVersuch: false, artAlt: null, ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: false };
   var SPEICHER = 'kleinteileMeffle.test';
   // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
-  var APP_VERSION = '2.4';
+  var APP_VERSION = '2.5';
 
 
   function $(id) { return document.getElementById(id); }
@@ -1315,7 +1315,7 @@
   // ---------- Demo (läuft nur im Browser, rechnet wie der Server) ----------
   var DEMO = (function () {
     var plaetze = [];
-    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RK' + i, name: 'Regal Kleinteile ' + i });
+    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RK' + i, name: 'Regalfach Kleinteile ' + i });
     var artikel = [
       { nr: '90003578361', nummer: '90003578361', bez: 'Haltekörper', pro: 500, min: 3000 },
       { nr: '90003578412', nummer: '90003578412', bez: 'Riegel', pro: 250, min: 1000 },
