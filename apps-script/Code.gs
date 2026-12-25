@@ -283,7 +283,7 @@ function getBestand() {
 function planBuchung_(aktion, d, stand, pro, artName, platz) {
   var zeilen = [];
   function zeile(einheit, je, menge) { if (menge) zeilen.push({ einheit: einheit, je: Number(je), menge: menge }); }
-  if (!(pro >= 1)) throw new Error('Beim Artikel fehlt noch „Stück pro Karton“. Bitte unter „Artikel“ eintragen.');
+  if (!(pro >= 1)) throw new Error('Beim Artikel fehlt noch „Stück pro Karton / Verpackungseinheit“. Bitte unter „Artikel“ eintragen.');
 
   if (aktion === 'Anfangsbestand') {
     // In Stück angegeben: volle Kartons plus ein Anbruchkarton mit dem Rest
@@ -591,7 +591,7 @@ function artikelSpeichern(daten) {
   if (!bez) throw new Error('Bitte eine Bezeichnung eingeben.');
   if (nummer.length > 40 || bez.length > 80) throw new Error('Eingabe ist zu lang.');
   if ((nummer + bez).indexOf('|') >= 0) throw new Error('Das Zeichen | ist nicht erlaubt.');
-  var pro = ganz_(daten.pro, 'Stück pro Karton', 1000000);
+  var pro = ganz_(daten.pro, 'Stück pro Karton / Verpackungseinheit', 1000000);
   var min = daten.min === '' || daten.min == null ? '' : ganz_(daten.min, 'Mindestbestand', 10000000, true);
   var nr = nummer || bez;
 

@@ -265,7 +265,7 @@
         <label for="artBez">Bezeichnung <span class="pflicht">*</span></label>
         <input id="artBez" autocomplete="off" maxlength="80" placeholder="z. B. Haltekörper">
         <div class="hinweis warn versteckt" id="artHinweis"></div>
-        <label for="artPro">Stück pro Karton <span class="pflicht">*</span></label>
+        <label for="artPro">Stück pro Karton / Verpackungseinheit <span class="pflicht">*</span></label>
         <input id="artPro" inputmode="numeric" autocomplete="off" placeholder="z. B. 500">
         <div class="hinweis">Liegt der Artikel lose im Regal, 1 eintragen.</div>
         <label for="artMin">Mindestbestand in Stück <span class="klein">(freiwillig)</span></label>
@@ -373,7 +373,7 @@
   var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', modus: 'karton', artVersuch: false, artAlt: null, ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: false };
   var SPEICHER = 'kleinteileMeffle.v1';
   // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
-  var APP_VERSION = '2.1';
+  var APP_VERSION = '2.2';
 
 
   function $(id) { return document.getElementById(id); }
@@ -1202,7 +1202,7 @@
     var warn = doppelt ? (e.nummer ? 'Die Artikelnummer ' + e.nummer + ' gibt es schon: ' + doppelt.name : 'Einen Artikel „' + e.bez + '“ ohne Nummer gibt es schon.') : '';
     var proOk = e.pro >= 1, minOk = e.min === '' || e.min >= 0;
     if (!warn && !minOk && rotAb('artMin', v)) warn = 'Mindestbestand bitte als ganze Zahl eingeben.';
-    if (!warn && !proOk && rotAb('artPro', v)) warn = 'Stück pro Karton bitte als ganze Zahl ab 1 eingeben.';
+    if (!warn && !proOk && rotAb('artPro', v)) warn = 'Stück pro Karton / Verpackungseinheit bitte als ganze Zahl ab 1 eingeben.';
     $('artHinweis').textContent = warn;
     zeigen($('artHinweis'), !!warn);
     $('artBez').classList.toggle('fehlt', !e.bez && rotAb('artBez', v));
