@@ -1,6 +1,6 @@
 # Kleinteile Lager App Meffle – Plan und Stand
 
-Stand: 25.12.2026, Version 2.3 (Versionen zählen weiter 2.2, 2.3 …)
+Stand: 25.12.2026, Version 2.4 (Versionen zählen weiter 2.2, 2.3 …)
 
 Die App ist aus der Lager-App Meffle (Materiallager, Version 2.12) entstanden und jetzt auf das
 Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lager-app-meffle`.
