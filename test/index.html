@@ -287,7 +287,7 @@
       <div class="karte">
         <h2 style="margin:0" id="ortTitel">Lagerort anlegen</h2>
         <label for="ortCode">Lagerplatz <span class="pflicht">*</span></label>
-        <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. RK51">
+        <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. RFK51">
         <div class="hinweis warn versteckt" id="ortHinweis"></div>
         <label for="ortBez">Beschreibung <span class="klein">(freiwillig)</span></label>
         <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. Regalfach Kleinteile 51">
@@ -1315,7 +1315,8 @@
   // ---------- Demo (läuft nur im Browser, rechnet wie der Server) ----------
   var DEMO = (function () {
     var plaetze = [];
-    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RK' + i, name: 'Regalfach Kleinteile ' + i });
+    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RFK' + i, name: 'Regalfach Kleinteile ' + i });
+    ['Waage: auf dem Tisch', 'Waage: unter dem Tisch', 'Waage: neben der Waage'].forEach(function (c) { plaetze.push({ code: c, name: '' }); });
     var artikel = [
       { nr: '90003578361', nummer: '90003578361', bez: 'Haltekörper', pro: 500, min: 3000 },
       { nr: '90003578412', nummer: '90003578412', bez: 'Riegel', pro: 250, min: 1000 },
@@ -1349,11 +1350,11 @@
       return p;
     }
     // Beispielbestand
-    buche('Einlagern', 'RK5', '90003578361', { modus: 'karton', menge: 5 });
-    buche('Einlagern', 'RK5', '90003578412', { modus: 'karton', menge: 3 });
-    buche('Einlagern', 'RK12', '90003578361', { modus: 'karton', menge: 2 });
-    buche('Auslagern', 'RK12', '90003578361', { modus: 'stueck', menge: 200 });
-    buche('Einlagern', 'RK7', '90003590213', { modus: 'stueck', menge: 300 });
+    buche('Einlagern', 'RFK5', '90003578361', { modus: 'karton', menge: 5 });
+    buche('Einlagern', 'RFK5', '90003578412', { modus: 'karton', menge: 3 });
+    buche('Einlagern', 'RFK12', '90003578361', { modus: 'karton', menge: 2 });
+    buche('Auslagern', 'RFK12', '90003578361', { modus: 'stueck', menge: 200 });
+    buche('Einlagern', 'RFK7', '90003590213', { modus: 'stueck', menge: 300 });
     return {
       getStammdaten: function () { return { plaetze: plaetze, artikel: artikel.map(function (a) { return Object.assign({}, a); }), mitarbeiter: ['Demo'] }; },
       login: function () { return { name: 'Demo', darfAnfangsbestand: true, darfStammdaten: true, darfArtikel: true, darfEinlagern: true, darfAuslagern: true, admin: true }; },
