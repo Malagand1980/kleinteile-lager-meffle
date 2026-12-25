@@ -26,7 +26,7 @@ var BLATT = {
 // P Gehört zu Zeile (weitere Zeilen derselben Buchung), Q Beschreibung (nur erste Zeile)
 var SP = { PLATZ: 5, ART: 6, BEZ: 7, MENGE: 8, EINHEIT: 9, JE: 10, STUECK: 11, STORNO_VON: 12, STORNO_AM: 13, STORNO_ZU: 14, GESAMT: 15, GEHOERT_ZU: 16, TEXT: 17 };
 var SPALTEN = 17;
-var KOPF_BUCHUNGEN = ['Zeitpunkt', 'Mitarbeiter', 'Gerät', 'Aktion', 'Lagerplatz', 'Artikel', 'Bezeichnung', 'Menge', 'Einheit',
+var KOPF_BUCHUNGEN = ['Zeitpunkt', 'Mitarbeiter', 'Gerät', 'Aktion', 'Lagerplatz', 'Artikelnummer', 'Bezeichnung', 'Menge', 'Einheit',
   'Stück je Karton', 'Stück', 'Storniert von', 'Storniert am', 'Storno zu Zeile', 'Stück der Buchung', 'Gehört zu Zeile', 'Beschreibung'];
 
 var AKTIONEN = ['Einlagern', 'Auslagern', 'Anfangsbestand'];
@@ -587,6 +587,7 @@ function artikelSpeichern(daten) {
   if (!ma.darfArtikel) throw new Error('Du darfst keine Artikel anlegen oder ändern.');
   var alt = String(daten.alt || '').trim();
   var nummer = String(daten.nummer || '').trim(), bez = String(daten.bez || '').trim();
+  if (!nummer) throw new Error('Bitte eine Artikelnummer eingeben.');
   if (!bez) throw new Error('Bitte eine Bezeichnung eingeben.');
   if (nummer.length > 40 || bez.length > 80) throw new Error('Eingabe ist zu lang.');
   if ((nummer + bez).indexOf('|') >= 0) throw new Error('Das Zeichen | ist nicht erlaubt.');

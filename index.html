@@ -260,10 +260,10 @@
     <div id="tab-artikel" class="versteckt">
       <div class="karte">
         <h2 style="margin:0" id="artTitel">Artikel anlegen</h2>
+        <label for="artNummer">Artikelnummer <span class="pflicht">*</span></label>
+        <input id="artNummer" autocomplete="off" maxlength="40" inputmode="numeric" placeholder="z. B. 90003578361">
         <label for="artBez">Bezeichnung <span class="pflicht">*</span></label>
         <input id="artBez" autocomplete="off" maxlength="80" placeholder="z. B. Haltekörper">
-        <label for="artNummer">Artikelnummer</label>
-        <input id="artNummer" autocomplete="off" maxlength="40" inputmode="numeric" placeholder="z. B. 90003578361">
         <div class="hinweis warn versteckt" id="artHinweis"></div>
         <label for="artPro">Stück pro Karton <span class="pflicht">*</span></label>
         <input id="artPro" inputmode="numeric" autocomplete="off" placeholder="z. B. 500">
@@ -373,7 +373,7 @@
   var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', modus: 'karton', artVersuch: false, artAlt: null, ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: false };
   var SPEICHER = 'kleinteileMeffle.v1';
   // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
-  var APP_VERSION = '2.0';
+  var APP_VERSION = '2.1';
 
 
   function $(id) { return document.getElementById(id); }
@@ -1208,9 +1208,9 @@
     $('artBez').classList.toggle('fehlt', !e.bez && rotAb('artBez', v));
     $('artPro').classList.toggle('fehlt', !proOk && rotAb('artPro', v));
     $('artMin').classList.toggle('fehlt', !minOk);
-    $('artNummer').classList.toggle('fehlt', !!doppelt);
+    $('artNummer').classList.toggle('fehlt', !!doppelt || (!e.nummer && rotAb('artNummer', v)));
     var gleich = !!alt && e.bez === alt.bez && e.nummer === alt.nummer && e.pro === alt.pro && e.min === (alt.min == null ? '' : alt.min);
-    $('btnArt').disabled = S.busy || !e.bez || !proOk || !minOk || !!doppelt || gleich;
+    $('btnArt').disabled = S.busy || !e.bez || !e.nummer || !proOk || !minOk || !!doppelt || gleich;
   }
 
   function zeigeArtikel() {
@@ -1319,7 +1319,7 @@
       { nr: '90003578361', nummer: '90003578361', bez: 'Haltekörper', pro: 500, min: 3000 },
       { nr: '90003578412', nummer: '90003578412', bez: 'Riegel', pro: 250, min: 1000 },
       { nr: '90003581007', nummer: '90003581007', bez: 'Schraube M6x20', pro: 1000, min: null },
-      { nr: 'Federring 8', nummer: '', bez: 'Federring 8', pro: 2000, min: 500 }
+      { nr: '90003590213', nummer: '90003590213', bez: 'Federring 8', pro: 2000, min: 500 }
     ];
     artikel.forEach(function (a) { a.name = a.bez + (a.nummer ? ' · ' + a.nummer : ''); });
     var zeilen = [];   // wie das Blatt Buchungen: { zeile, zeit, wer, aktion, platz, nr, bez, menge, einheit, je, stornoVon, stornoAm, stornoZu, gesamt, zu, text }
@@ -1352,7 +1352,7 @@
     buche('Einlagern', 'RK5', '90003578412', { modus: 'karton', menge: 3 });
     buche('Einlagern', 'RK12', '90003578361', { modus: 'karton', menge: 2 });
     buche('Auslagern', 'RK12', '90003578361', { modus: 'stueck', menge: 200 });
-    buche('Einlagern', 'RK7', 'Federring 8', { modus: 'stueck', menge: 300 });
+    buche('Einlagern', 'RK7', '90003590213', { modus: 'stueck', menge: 300 });
     return {
       getStammdaten: function () { return { plaetze: plaetze, artikel: artikel.map(function (a) { return Object.assign({}, a); }), mitarbeiter: ['Demo'] }; },
       login: function () { return { name: 'Demo', darfAnfangsbestand: true, darfStammdaten: true, darfArtikel: true, darfEinlagern: true, darfAuslagern: true, admin: true }; },

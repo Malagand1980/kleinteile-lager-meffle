@@ -1,6 +1,6 @@
 # Kleinteile Lager App Meffle – Plan und Stand
 
-Stand: 25.12.2026, Version 2.0
+Stand: 25.12.2026, Version 2.1 (Versionen zählen weiter 2.2, 2.3 …)
 
 Die App ist aus der Lager-App Meffle (Materiallager, Version 2.12) entstanden und jetzt auf das
 Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lager-app-meffle`.
@@ -17,7 +17,7 @@ Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lag
 ## So funktioniert das Kleinteilelager (ab Version 2.0)
 
 - **Lagerplätze**: Regalplätze RK1 bis RK50 (Regal Kleinteile). Auf einem Platz liegen mehrere Artikel gemischt.
-- **Artikel**: Bezeichnung und Artikelnummer (Nummer freiwillig), „Stück pro Karton“, Mindestbestand (freiwillig).
+- **Artikel**: Bezeichnung und Artikelnummer (beides Pflicht), „Stück pro Karton“, Mindestbestand (freiwillig).
   Die Suche findet beides, Bezeichnung und Nummer.
 - **Buchen** in Kartons oder Stück:
   - Einlagern in Kartons (volle Kartons) oder in Stück (volle Kartons plus ein Anbruchkarton mit dem Rest).
@@ -32,11 +32,11 @@ Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lag
 
 ## Tabelle „Kleinteilelager Meffle“
 
-- **Buchungen**: A Zeitpunkt, B Mitarbeiter, C Gerät, D Aktion, E Lagerplatz, F Artikel (Nummer, sonst Bezeichnung),
+- **Buchungen**: A Zeitpunkt, B Mitarbeiter, C Gerät, D Aktion, E Lagerplatz, F Artikelnummer,
   G Bezeichnung, H Menge, I Einheit (Karton/Anbruchkarton), J Stück je Karton, K Stück (±), L–N Storno,
   O Stück der Buchung, P Gehört zu Zeile, Q Beschreibung. Eine Buchung kann mehrere Zeilen haben
   (z. B. 1 Karton raus, 1 Anbruchkarton zurück).
-- **Bestand**: Formel, Stück je Platz und Artikel.
+- **Bestand**: Formel, Lagerplatz, Artikelnummer, Bezeichnung, Stück.
 - **Lagerplätze**: A Lagerplatz, B Bezeichnung, C Aktiv, D Stück auf dem Platz (Formel).
 - **Artikel**: A Artikelnummer, B Bezeichnung, C Stück pro Karton, D Mindestbestand, E Aktiv,
   F Bestand gesamt (Formel), G Hinweis „Unter Mindestbestand“ (Formel).
