@@ -1302,8 +1302,9 @@
     S.bestand.forEach(function (b) {
       if (!plaetze.some(function (p) { return p.code === b.platz; })) plaetze.push({ code: b.platz, name: '' });
     });
-    plaetze = plaetze.map(function (p) { return { p: p, r: trefferRang(p.code.toLowerCase(), q) }; })
-      .sort(function (a, b) { return a.r - b.r; }).map(function (x) { return x.p; });
+    // Eigene Favoriten (Stern beim Buchen) stehen auch hier ganz oben
+    plaetze = plaetze.map(function (p) { return { p: p, r: trefferRang(p.code.toLowerCase(), q), f: istFav(p.code) ? 0 : 1 }; })
+      .sort(function (a, b) { return a.r - b.r || a.f - b.f; }).map(function (x) { return x.p; });
     var html = '', treffer = 0;
     plaetze.forEach(function (p) {
       var alle = S.bestand.filter(function (b) { return b.platz === p.code; });
@@ -1313,7 +1314,7 @@
       var zeilen = alle.filter(function (b) { return kopf || (b.nr + ' ' + b.name).toLowerCase().indexOf(q) >= 0; });
       if (!kopf && !zeilen.length) return;
       treffer++;
-      html += '<div class="platzKasten' + (q && p.code.toLowerCase() === q ? ' genau' : '') + '"><table><tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + esc(mitName(p)) + '</td></tr>';
+      html += '<div class="platzKasten' + (q && p.code.toLowerCase() === q ? ' genau' : '') + '"><table><tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + (istFav(p.code) ? '<span class="amMin">★</span> ' : '') + esc(mitName(p)) + '</td></tr>';
       if (!zeilen.length) {
         html += '<tr class="tippbar" data-platz="' + esc(p.code) + '"><td class="klein" colspan="2">frei, nichts eingelagert</td></tr></table></div>';
         return;
