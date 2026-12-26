@@ -681,7 +681,7 @@ function mailBuero(daten) {
       .map(function (p) { return { platz: p, stueck: orte[p] }; })
   };
   var text = 'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.\n\n' +
-    'Hallo,\nim Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'hat ein Artikel den Mindestbestand erreicht') + ':\nStand: ' + d.datum + '\n\n' +
+    'Hallo,\nim Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'ist ein Artikel auf den Mindestbestand gefallen') + ':\nStand: ' + d.datum + '\n\n' +
     'Artikel: ' + d.bez + '\nArtikelnummer: ' + (d.nummer || '–') + '\nBestand gesamt: ' + stueckText_(d.gesamt) +
     '\nMindestbestand: ' + stueckText_(d.min) + '\nEs fehlen: ' + stueckText_(Math.max(0, d.min - d.gesamt)) +
     '\nLagerplatz: ' + (d.plaetze.map(function (p) { return p.platz + ': ' + stueckText_(p.stueck); }).join(', ') || 'nirgends mehr') +
@@ -694,7 +694,7 @@ function mailBuero(daten) {
 }
 
 /** Inhalt der E-Mail ans Büro (gleich wie in index.html). d = { bez, nummer, gesamt, min, plaetze: [{ platz, stueck }], wer, datum, zeit } */
-function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + (d.gesamt < d.min ? ' unter Mindestbestand' : ' hat Mindestbestand erreicht'); }
+function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + (d.gesamt < d.min ? ' unter Mindestbestand' : ' auf Mindestbestand'); }
 function mailHtml_(d) {
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function zeile(k, v, stil) {
@@ -705,12 +705,12 @@ function mailHtml_(d) {
     '<div style="background:#fff3cd;border:2px solid #c49b2d;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-weight:bold">' +
     'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.</div>' +
     '<p style="margin:0 0 8px">Hallo,</p>' +
-    '<p style="margin:0 0 2px">im Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'hat ein Artikel den Mindestbestand erreicht') + ':</p>' +
+    '<p style="margin:0 0 2px">im Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'ist ein Artikel auf den Mindestbestand gefallen') + ':</p>' +
     '<p style="margin:0 0 12px;color:#555">Stand: ' + e(d.datum) + '</p>' +
     '<table style="border-collapse:collapse;margin:0 0 16px">' +
     zeile('Artikel', '<b>' + e(d.bez) + '</b>') +
     zeile('Artikelnummer', e(d.nummer || '–')) +
-    zeile('Bestand gesamt', e(stueckText_(d.gesamt)), 'color:#c62828;font-weight:bold') +
+    zeile('Bestand gesamt', e(stueckText_(d.gesamt)), 'color:' + (d.gesamt < d.min ? '#c62828' : '#e67e00') + ';font-weight:bold') +
     zeile('Mindestbestand', e(stueckText_(d.min))) +
     zeile('Es fehlen', e(stueckText_(Math.max(0, d.min - d.gesamt))), 'font-weight:bold') +
     zeile('Lagerplatz', orte) +
