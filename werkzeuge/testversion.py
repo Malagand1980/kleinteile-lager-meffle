@@ -21,6 +21,7 @@ PAARE = [
     ('content="Kleinteile Meffle"', 'content="TEST Kleinteile"'),
     ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png', '<link rel="apple-touch-icon" href="../icon-180.png'),
     ('href="icon-192.png', 'href="../icon-192.png'),
+    ('class="appIcon" alt="Meffle" src="icon-192.png', 'class="appIcon" alt="Meffle" src="../icon-192.png'),
     ('<h1>Kleinteilelager<small id="version"></small></h1>', '<h1>TEST Kleinteile<small id="version"></small></h1>'),
     ("var SPEICHER = 'kleinteileMeffle.v1';", "var SPEICHER = 'kleinteileMeffle.test';"),
     ("navigator.serviceWorker.register('sw.js').catch(function () {});", "/* Testversion: ohne Service Worker */"),

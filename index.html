@@ -198,6 +198,7 @@
 <body>
 <header>
   <h1>Kleinteilelager<small id="version"></small></h1>
+  <img class="appIcon" alt="Meffle" src="icon-192.png?v=2.4">
   <div class="wer"><span id="werName"></span><br><button id="abmelden" class="versteckt">Abmelden</button></div>
 </header>
 <main>
@@ -394,7 +395,7 @@
   var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', modus: 'karton', artVersuch: false, artAlt: null, ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: false };
   var SPEICHER = 'kleinteileMeffle.v1';
   // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
-  var APP_VERSION = '2.5';
+  var APP_VERSION = '2.6';
 
 
   function $(id) { return document.getElementById(id); }
