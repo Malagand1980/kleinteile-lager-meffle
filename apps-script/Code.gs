@@ -16,7 +16,8 @@ var BLATT = {
   BUCHUNGEN: 'Buchungen',
   LAGERPLAETZE: 'Lagerplätze',
   ARTIKEL: 'Artikel',
-  MITARBEITER: 'Mitarbeiter'
+  MITARBEITER: 'Mitarbeiter',
+  BUERO: 'E-Mail Büro'   // A Name, B E-Mail-Adresse, C Aktiv (leer = ja). Adressen stehen nur hier, nie im App-Code.
 };
 
 // Blatt Buchungen, Spalten (1 = A):
@@ -49,7 +50,7 @@ function apiFunktionen_() {
   return {
     getStammdaten: getStammdaten, login: login, getBestand: getBestand,
     getLetzteBuchungen: getLetzteBuchungen, getVerlaufNamen: getVerlaufNamen, buchen: buchen,
-    anlegen: anlegen, artikelSpeichern: artikelSpeichern, stornieren: stornieren
+    anlegen: anlegen, artikelSpeichern: artikelSpeichern, stornieren: stornieren, mailBuero: mailBuero
   };
 }
 
@@ -188,7 +189,17 @@ function getStammdaten() {
     return { nr: a.nr, nummer: a.nummer, bez: a.bez, name: a.name, pro: a.pro, min: a.min };
   });
   var mitarbeiter = mitarbeiterBlatt_().aktive.map(function (r) { return r[0].trim(); });
-  return { plaetze: plaetze_(), artikel: artikel, mitarbeiter: mitarbeiter };
+  // Vom Büro nur die Namen, die Adressen bleiben in der Tabelle
+  return { plaetze: plaetze_(), artikel: artikel, mitarbeiter: mitarbeiter, buero: bueroListe_().map(function (b) { return b.name; }) };
+}
+
+/** Blatt „E-Mail Büro“: A Name, B E-Mail-Adresse, C Aktiv (leer zählt als ja). Fehlt das Blatt, gibt es keine Empfänger. */
+function bueroListe_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(BLATT.BUERO);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues()
+    .filter(function (r) { return r[0].trim() && r[1].trim() && (r[2].trim() === '' || istJa_(r[2])); })
+    .map(function (r) { return { name: r[0].trim(), mail: r[1].trim() }; });
 }
 
 function login(name, pin) {
@@ -311,6 +322,20 @@ function planBuchung_(aktion, d, stand, pro, artName, platz) {
     if (d.modus === 'stueck') {
       // Lose Stück: so viele volle Kartons wie möglich, der Rest als ein Anbruchkarton
       var xs = ganz_(d.menge, 'Stück', 9999999), ks = Math.floor(xs / pro), rs = xs % pro;
+      // d.zu: der Rest kommt zu einem Anbruchkarton mit d.zu Stück, der schon auf dem Platz liegt
+      var zu = rs && d.zu ? Number(d.zu) : 0;
+      if (zu) {
+        if (!stand.Anbruchkarton[zu]) throw new Error('Auf ' + platz + ' liegt kein Anbruchkarton mit ' + stueckText_(zu) + ' mehr.');
+        var sum = zu + rs, voll2 = sum >= pro, rest2 = voll2 ? sum - pro : sum;
+        zeile('Karton', pro, ks + (voll2 ? 1 : 0));
+        zeile('Anbruchkarton', zu, -1);
+        zeile('Anbruchkarton', rest2, rest2 ? 1 : 0);
+        var tz = [];
+        if (ks) tz.push(kartonText_(ks) + ' à ' + stueckText_(pro));
+        tz.push(voll2 ? 'Anbruchkarton mit ' + stueckText_(zu) + ' aufgefüllt zu 1 vollen Karton' + (rest2 ? ', ' + stueckText_(rest2) + ' als neuer Anbruchkarton' : '')
+          : stueckText_(rs) + ' zum Anbruchkarton mit ' + stueckText_(zu) + ' dazugelegt, jetzt ' + stueckText_(sum));
+        return { zeilen: zeilen, stueck: xs, text: stueckText_(xs) + ' (' + tz.join(' + ') + ')' };
+      }
       zeile('Karton', pro, ks);
       zeile('Anbruchkarton', rs, rs ? 1 : 0);
       var tt = [];
@@ -622,4 +647,73 @@ function letzteZeile_(sh) {
   var werte = sh.getRange(2, 1, last - 1, 2).getDisplayValues();
   for (var i = werte.length - 1; i >= 0; i--) if (werte[i][0].trim() || werte[i][1].trim()) return i + 2;
   return 1;
+}
+
+// ---------- E-Mail ans Büro bei Mindestbestand ----------
+
+/**
+ * daten: { name, pin, artikel (Schlüssel), empfaenger: [Namen aus dem Blatt „E-Mail Büro“] }
+ * Verschickt über das Google-Konto, unter dem die Web-App läuft, mit dem Absendernamen „Kleinteilelager“.
+ */
+function mailBuero(daten) {
+  var ma = mitarbeiterPruefen_(daten.name, daten.pin);
+  var artNr = String(daten.artikel || '').trim();
+  var art = artikelAlle_().filter(function (a) { return a.nr === artNr; })[0];
+  if (!art) throw new Error('Artikel nicht gefunden.');
+  if (!(art.min > 0)) throw new Error('Für ' + art.name + ' ist kein Mindestbestand eingetragen.');
+  var wahl = Array.isArray(daten.empfaenger) ? daten.empfaenger.map(function (n) { return String(n).trim(); }) : [];
+  var an = bueroListe_().filter(function (b) { return wahl.indexOf(b.name) >= 0; });
+  if (!an.length) throw new Error('Bitte mindestens einen Empfänger ankreuzen.');
+
+  var map = bestandMap_(), orte = {}, ges = 0;
+  Object.keys(map).forEach(function (k) {
+    var t = k.split('|');
+    if (t[1] !== art.nr || map[k] <= 0) return;
+    var n = Number(t[3]) * map[k];
+    ges += n;
+    orte[t[0]] = (orte[t[0]] || 0) + n;
+  });
+  var tz = Session.getScriptTimeZone(), jetzt = new Date();
+  var d = {
+    bez: art.bez || art.name, nummer: art.nummer, gesamt: ges, min: art.min, wer: ma.name,
+    datum: Utilities.formatDate(jetzt, tz, 'dd.MM.yyyy'), zeit: Utilities.formatDate(jetzt, tz, 'HH:mm'),
+    plaetze: Object.keys(orte).sort(function (x, y) { return x.localeCompare(y, 'de', { numeric: true }); })
+      .map(function (p) { return { platz: p, stueck: orte[p] }; })
+  };
+  var text = 'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.\n\n' +
+    'Hallo,\nim Kleinteilelager ist ein Artikel unter den Mindestbestand gefallen:\nStand: ' + d.datum + '\n\n' +
+    'Artikel: ' + d.bez + '\nArtikelnummer: ' + (d.nummer || '–') + '\nBestand gesamt: ' + stueckText_(d.gesamt) +
+    '\nMindestbestand: ' + stueckText_(d.min) + '\nEs fehlen: ' + stueckText_(Math.max(0, d.min - d.gesamt)) +
+    '\nLagerplatz: ' + (d.plaetze.map(function (p) { return p.platz + ': ' + stueckText_(p.stueck); }).join(', ') || 'nirgends mehr') +
+    '\n\nGemeldet von ' + d.wer + ' am ' + d.datum + ' um ' + d.zeit + ' Uhr';
+  MailApp.sendEmail({
+    to: an.map(function (b) { return b.mail; }).join(','),
+    subject: mailBetreff_(d), body: text, htmlBody: mailHtml_(d), name: 'Kleinteilelager'
+  });
+  return { ok: true, text: 'E-Mail an ' + an.map(function (b) { return b.name; }).join(', ') + ' gesendet' };
+}
+
+/** Inhalt der E-Mail ans Büro (gleich wie in index.html). d = { bez, nummer, gesamt, min, plaetze: [{ platz, stueck }], wer, datum, zeit } */
+function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + ' unter Mindestbestand'; }
+function mailHtml_(d) {
+  function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zeile(k, v, stil) {
+    return '<tr><td style="padding:6px 16px 6px 0;color:#555;vertical-align:top">' + k + '</td><td style="padding:6px 0;' + (stil || '') + '">' + v + '</td></tr>';
+  }
+  var orte = d.plaetze.length ? d.plaetze.map(function (p) { return e(p.platz) + ': ' + e(stueckText_(p.stueck)); }).join('<br>') : 'nirgends mehr';
+  return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4;color:#222;max-width:560px">' +
+    '<div style="background:#fff3cd;border:2px solid #c49b2d;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-weight:bold">' +
+    'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.</div>' +
+    '<p style="margin:0 0 8px">Hallo,</p>' +
+    '<p style="margin:0 0 2px">im Kleinteilelager ist ein Artikel unter den Mindestbestand gefallen:</p>' +
+    '<p style="margin:0 0 12px;color:#555">Stand: ' + e(d.datum) + '</p>' +
+    '<table style="border-collapse:collapse;margin:0 0 16px">' +
+    zeile('Artikel', '<b>' + e(d.bez) + '</b>') +
+    zeile('Artikelnummer', e(d.nummer || '–')) +
+    zeile('Bestand gesamt', e(stueckText_(d.gesamt)), 'color:#c62828;font-weight:bold') +
+    zeile('Mindestbestand', e(stueckText_(d.min))) +
+    zeile('Es fehlen', e(stueckText_(Math.max(0, d.min - d.gesamt))), 'font-weight:bold') +
+    zeile('Lagerplatz', orte) +
+    '</table>' +
+    '<p style="margin:0;color:#555">Gemeldet von ' + e(d.wer) + ' am ' + e(d.datum) + ' um ' + e(d.zeit) + ' Uhr</p></div>';
 }
