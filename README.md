@@ -1,6 +1,6 @@
 # Kleinteile Lager App Meffle
 
-App für das Kleinteilelager (Regale RK1 bis RK50): Einlagern und Auslagern in Kartons oder Stück,
+App für das Kleinteilelager (Regale RFK1 bis RFK50): Einlagern und Auslagern in Kartons oder Stück,
 mit automatischem Anbruchkarton, Gesamtstückzahl je Artikel und Mindestbestand.
 Adresse: https://malagand1980.github.io/kleinteile-lager-meffle/
 

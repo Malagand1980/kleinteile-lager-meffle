@@ -131,6 +131,8 @@
   /* Erweiterungen Dez 2026 */
   .such input { padding-right: 40px; text-overflow: ellipsis; }
   .such .suche { display: none; }
+  .such .anzeige { display: none; width: 100%; font-size: 18px; line-height: 1.3; padding: 12px 40px 12px 12px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text-white); cursor: pointer; overflow-wrap: anywhere; }
+  .such .anzeige small { display: block; font-size: 16px; color: var(--text-muted); margin-top: 2px; }
   .such .liste { position: static; margin-top: 4px; max-height: 240px; overscroll-behavior: contain; }
   .alsWer { font-size: 19px; padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; background: #1d4f7c; color: #fff; text-align: center; }
   .hinweis { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
@@ -169,13 +171,28 @@
   .warnbox { background: rgba(196,155,45,.15); border: 1px solid #c49b2d; color: #f6dc8f; border-radius: 8px; padding: 10px 12px; font-size: 15px; margin-bottom: 12px; }
   .dlgKnoepfe { display: flex; gap: 10px; }
   .dlgKnoepfe button { flex: 1; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 10px; border: 1px solid #555e63; background: #32393d; color: #fff; }
-  .dlgKnoepfe .dlgOk { background: #1d4f7c; border-color: #1d4f7c; }
+  .dlgKnoepfe .dlgOk, .dlgKnoepfe .ein { background: #1d4f7c; border-color: #1d4f7c; }
   .dlgKnoepfe .dlgOk.ein { background: var(--btn-green); border-color: var(--btn-green); }
   .dlgKnoepfe .dlgOk.aus { background: var(--btn-red); border-color: var(--btn-red); }
   .dlgKnoepfe .dlgOk.anf { background: var(--btn-purple); border-color: var(--btn-purple); }
   .unterMin { color: #ff8a7a; font-weight: 700; }
+  .amMin { color: #ffb04a; font-weight: 700; }
   .testHinweis { background: #c62828; color: #fff; font-weight: 800; text-align: center; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
   .minBox { margin-bottom: 12px; color: #ffd1c9; border-color: #ff8a7a; background: rgba(255,138,122,.12); }
+  /* Änderungsliste Dez 2026 */
+  #dlgText { white-space: pre-line; }
+  .dlgKnoepfe.viele { flex-direction: column; }
+  .dlgKnoepfe.viele button { padding: 14px; font-size: 17px; }
+  .dlgAuswahl label { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 12px; border: 1px solid #555e63; border-radius: 10px; background: #32393d; font-size: 18px; font-weight: 600; text-shadow: none; }
+  .dlgAuswahl input { width: 26px; height: 26px; flex: none; margin: 0; }
+  .dlgBox { max-height: calc(100vh - 32px); overflow-y: auto; }
+  .mailVorschau { background: #fff; color: #222; border-radius: 8px; padding: 12px; margin-bottom: 12px; overflow-x: auto; }
+  .mailVorschau td { border: 0 !important; }
+  .mailVorschau p { font-size: inherit; line-height: inherit; }
+  .aendernBtn, .mailBtn { background: transparent; color: #9cc8f0; border: 1px solid #3a76ad; border-radius: 6px; padding: 8px 12px; font-size: 15px; font-weight: 700; }
+  .mailBtn { margin: 4px 0 6px; color: #ffd1c9; border-color: #ff8a7a; }
+  .such .liste .stern { border: 0; background: none; color: #a0aab0; font-size: 28px; width: 52px; height: 48px; flex: none; }
+  .such .liste .stern.an { color: #f0c24b; }
 </style>
 </head>
 <body>
@@ -215,6 +232,7 @@
         <label>Lagerplatz</label>
         <div class="such" id="suchPlatz"><input placeholder="Lagerplatz suchen" autocomplete="off"><button class="x" type="button">×</button><div class="liste"></div></div>
         <div class="hinweis" id="hinPlatz">Bitte aus der Liste wählen</div>
+        <div class="hinweis">Tipp: Mit ☆ in der Liste markierst du deine Lieblingsplätze, sie stehen dann ganz oben.</div>
 
         <label>Artikel</label>
         <div class="such" id="suchArtikel"><input placeholder="Bezeichnung oder Artikelnummer" autocomplete="off"><button class="x" type="button">×</button><div class="liste"></div></div>
@@ -287,10 +305,10 @@
       <div class="karte">
         <h2 style="margin:0" id="ortTitel">Lagerort anlegen</h2>
         <label for="ortCode">Lagerplatz <span class="pflicht">*</span></label>
-        <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. RK51">
+        <input id="ortCode" autocomplete="off" maxlength="80" placeholder="z. B. RFK51">
         <div class="hinweis warn versteckt" id="ortHinweis"></div>
         <label for="ortBez">Beschreibung <span class="klein">(freiwillig)</span></label>
-        <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. Regal Kleinteile 51">
+        <input id="ortBez" autocomplete="off" maxlength="80" placeholder="z. B. 2. Ebene">
         <div class="hinweis" id="ortVorschau">Steht später in Klammern hinter dem Platz.</div>
         <button class="gross primär" id="btnOrt" disabled>Anlegen</button>
         <button class="zweit versteckt" id="ortAbbruch" type="button">Abbrechen, doch nicht ändern</button>
@@ -310,7 +328,9 @@
     <h3 id="dlgTitel"></h3>
     <p id="dlgText"></p>
     <div id="dlgWarn" class="warnbox versteckt"></div>
-    <div class="dlgKnoepfe"><button type="button" id="dlgAb">Abbrechen</button><button type="button" id="dlgOk" class="dlgOk">Bestätigen</button></div>
+    <div id="dlgHtml" class="mailVorschau versteckt"></div>
+    <div id="dlgAuswahl" class="dlgAuswahl"></div>
+    <div class="dlgKnoepfe" id="dlgKnoepfe"></div>
   </div>
 </div>
 
@@ -323,7 +343,7 @@
   // Adresse der Google-Web-App (Apps Script). Die installierbare Version auf GitHub
   // schickt ihre Anfragen dorthin. Bei einer neuen Bereitstellung bleibt sie gleich.
   // Kleinteilelager: eigene Tabelle „Kleinteilelager Meffle“ mit eigenem Apps Script (nicht das Materiallager).
-  var API_URL = 'https://script.google.com/macros/s/AKfycbwHTiZFlOV27E2CtUvP88zGhLGWxzgKwsx8apXo0Z7yYJbJZItP0nnoQs8o3Uj7MoRQzQ/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyDw2kODGKgXoTvBT2NvWl_VSmWi2pDg1CJWJ0ZW-3ptPrem3j5XunaspBHcG6mzyxJ/exec';
 
   function server(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -374,7 +394,7 @@
   var S = { stamm: null, user: null, platz: null, artikel: null, bestand: [], demo: false, busy: false, bfilter: 'alle', versuch: '', modus: 'karton', artVersuch: false, artAlt: null, ortVersuch: false, ortAlt: null, artikelZuerst: false, summenAuf: false };
   var SPEICHER = 'kleinteileMeffle.v1';
   // Steht oben in der App. Bei jeder Freischaltung hochzählen, zusammen mit CACHE in sw.js (gleiche Zahl).
-  var APP_VERSION = '2.4';
+  var APP_VERSION = '2.5';
 
 
   function $(id) { return document.getElementById(id); }
@@ -419,19 +439,56 @@
   // ---------- Bestätigungs-Dialog ----------
   var dlgFertig = null;
   function dialog(titel, text, warnung, okText, okKlasse, nurOk) {
-    zeigen($('dlgAb'), !nurOk);
-    $('dlgTitel').textContent = titel;
-    $('dlgText').textContent = text;
-    $('dlgWarn').textContent = warnung || '';
-    zeigen($('dlgWarn'), !!warnung);
-    $('dlgOk').textContent = okText || 'Bestätigen';
-    $('dlgOk').className = 'dlgOk ' + (okKlasse || '');
+    var ok = { text: okText || 'Bestätigen', wert: true, klasse: 'dlgOk ' + (okKlasse || '') };
+    return dialogMehr({ titel: titel, text: text, warnung: warnung, knoepfe: nurOk ? [ok] : [{ text: 'Abbrechen', wert: false }, ok] });
+  }
+  /**
+   * Fenster mit beliebigen Knöpfen: o = { titel, text, warnung, html, auswahl: [Namen zum Ankreuzen], knoepfe: [{ text, wert, klasse }] }.
+   * Liefert den wert des gedrückten Knopfs, false bei Zurück. Knopf mit wert 'auswahl' liefert die angekreuzten Namen.
+   */
+  function dialogMehr(o) {
+    $('dlgTitel').textContent = o.titel;
+    $('dlgText').textContent = o.text || '';
+    zeigen($('dlgText'), !!o.text);
+    $('dlgWarn').textContent = o.warnung || '';
+    zeigen($('dlgWarn'), !!o.warnung);
+    $('dlgHtml').innerHTML = o.html || '';
+    zeigen($('dlgHtml'), !!o.html);
+    var aw = $('dlgAuswahl');
+    aw.innerHTML = (o.auswahl || []).map(function (n, i) {
+      return '<label><input type="checkbox" data-i="' + i + '">' + esc(n) + '</label>';
+    }).join('');
+    var kn = $('dlgKnoepfe');
+    kn.innerHTML = '';
+    kn.classList.toggle('viele', o.knoepfe.length > 2);
+    var mitAuswahl = [];
+    o.knoepfe.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k.text;
+      b.className = k.klasse || '';
+      if (k.wert === 'auswahl') { mitAuswahl.push(b); b.disabled = true; }
+      b.addEventListener('click', function () {
+        if (k.wert !== 'auswahl') { dialogZu(k.wert); return; }
+        dialogZu([].slice.call(aw.querySelectorAll('input:checked')).map(function (c) { return o.auswahl[Number(c.dataset.i)]; }));
+      });
+      kn.appendChild(b);
+    });
+    aw.onchange = function () {
+      var eins = !!aw.querySelector('input:checked');
+      mitAuswahl.forEach(function (b) { b.disabled = !eins; });
+    };
     zeigen($('dialog'), true);
     return new Promise(function (resolve) { dlgFertig = resolve; });
   }
-  function dialogZu(ja) {
+  function dialogZu(wert) {
     zeigen($('dialog'), false);
-    if (dlgFertig) { var f = dlgFertig; dlgFertig = null; f(ja); }
+    if (dlgFertig) { var f = dlgFertig; dlgFertig = null; f(wert); }
+  }
+  /** Nachfrage mit dem Namen der angemeldeten Person, z. B. "Marcel, möchtest du …". */
+  function frageAn(satz) {
+    var n = S.user && S.user.name;
+    return n ? n + ', ' + satz : satz.charAt(0).toUpperCase() + satz.slice(1);
   }
 
   // ---------- Zurücktaste am Handy ----------
@@ -448,7 +505,7 @@
     if ([feldPlatz, feldArtikel].some(function (f) { return f && f.zurueck(); })) return;
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly) { a.blur(); return; }   // Tastatur zu
-    dialog('App schließen?', 'Möchtest du die App wirklich schließen?', '', 'Schließen', 'aus').then(function (ja) {
+    dialog('App schließen?', frageAn('möchtest du die App wirklich schließen?'), '', 'Schließen', 'aus').then(function (ja) {
       if (!ja) return;
       window.close();
       // Falls der Browser das Schließen nicht erlaubt: nächster Druck auf Zurück geht ohne Nachfrage durch
@@ -476,6 +533,22 @@
   function suchfeld(rootId, quelle, anzeigen, gewaehlt) {
     var root = $(rootId), inp = root.querySelector('input'), liste = root.querySelector('.liste'), x = root.querySelector('.x');
     var api = { wert: null, offen: false };
+    // Gewählter Eintrag in voller Länge, mit Zeilenumbruch (ein Eingabefeld schneidet langen Text ab)
+    var anzeige = document.createElement('div');
+    anzeige.className = 'anzeige';
+    root.insertBefore(anzeige, inp.nextSibling);
+    function ruhe() {
+      var ja = !!api.wert && liste.style.display !== 'block' && document.activeElement !== inp;
+      if (ja) { var a = anzeigen(api.wert); anzeige.innerHTML = '<b>' + esc(a.titel) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : ''); }
+      anzeige.style.display = ja ? 'block' : 'none';
+      if (ja) inp.style.display = 'none';
+      else if (!TOUCH || !suche || suche.style.display !== 'block') inp.style.display = '';
+    }
+    anzeige.addEventListener('click', function () {
+      anzeige.style.display = 'none';
+      inp.style.display = '';
+      if (TOUCH) inp.click(); else inp.focus();
+    });
     var suche = TOUCH ? suchzeile() : inp;   // hier wird getippt
     /** Womit das Eingetippte verglichen wird: beim Platz nur die Nummer, ohne die Beschreibung. */
     function kurz(it) { var a = anzeigen(it); return (a.kurz || a.titel).toLowerCase(); }
@@ -484,12 +557,26 @@
       var items = quelle().filter(function (it) { return anzeigen(it).text.toLowerCase().indexOf(q) >= 0; });
       liste.innerHTML = items.length ? '' : '<div class="klein">' + esc(api.leerText ? api.leerText(q) : 'Keine Treffer') + '</div>';
       function rang(it) { return trefferRang(kurz(it), q); }
-      items = items.map(function (it, i) { return { it: it, r: rang(it), i: i }; })
-        .sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.it; });
+      // Favoriten (Stern) stehen bei gleichem Rang ganz oben
+      function fav(it) { return api.stern && api.stern.ist(it) ? 0 : 1; }
+      items = items.map(function (it, i) { return { it: it, r: rang(it), f: fav(it), i: i }; })
+        .sort(function (a, b) { return a.r - b.r || a.f - b.f || a.i - b.i; }).map(function (x) { return x.it; });
       items.slice(0, 300).forEach(function (it) {
         var a = anzeigen(it), d = document.createElement('div');
         if (q && a.kurz && rang(it) === 0) d.className = 'genau';   // genau dieser Platz
-        d.innerHTML = '<b>' + esc(a.titel) + '</b> <small>' + esc(a.sub) + '</small>';
+        var inhalt = '<b>' + esc(a.titel) + '</b> <small>' + esc(a.sub) + '</small>';
+        if (api.stern) {
+          var an = api.stern.ist(it);
+          d.classList.add('eintrag');
+          d.innerHTML = '<span>' + inhalt + '</span><button type="button" class="stern' + (an ? ' an' : '') + '" aria-label="' + (an ? 'Favorit entfernen' : 'Als Favorit markieren') + '">' + (an ? '★' : '☆') + '</button>';
+          d.querySelector('.stern').addEventListener('click', function (e) {
+            e.stopPropagation();
+            api.stern.um(it);
+            var oben = liste.scrollTop;
+            render();
+            liste.scrollTop = oben;
+          });
+        } else d.innerHTML = inhalt;
         // Antippen wählt aus, Scrollen nicht: mousedown nur abfangen, gewählt wird erst beim Klick
         d.addEventListener('mousedown', function (e) { e.preventDefault(); });
         d.addEventListener('click', function () { waehle(it); });
@@ -517,6 +604,7 @@
       x.style.display = it ? 'block' : 'none';
       inp.blur();
       if (TOUCH) { suche.blur(); suche.ruhe(); }
+      ruhe();
       gewaehlt(it);
     }
     if (!TOUCH) {
@@ -531,6 +619,7 @@
         setTimeout(function () {
           liste.style.display = 'none';
           if (!api.wert && !exakt()) inp.value = '';
+          ruhe();
         }, 150);
       });
     }
@@ -558,6 +647,7 @@
         s.blur();
         s.ruhe();
         liste.style.display = 'none';
+        ruhe();
       }
       /** Liste zwischen Kopfzeile und Tastatur (oder unterem Rand) einpassen. */
       function einpassen() {
@@ -595,6 +685,7 @@
     x.addEventListener('click', function () { waehle(null); });
     api.setzen = waehle;
     api.neuZeigen = function () { if (api.wert) waehle(api.wert); };
+    api.ruhe = ruhe;
     return api;
   }
 
@@ -763,6 +854,20 @@
       if (d.modus === 'stueck') {
         // Lose Stück: so viele volle Kartons wie möglich, der Rest als ein Anbruchkarton
         var xs = ganz_(d.menge, 'Stück', 9999999), ks = Math.floor(xs / pro), rs = xs % pro;
+        // d.zu: der Rest kommt zu einem Anbruchkarton mit d.zu Stück, der schon auf dem Platz liegt
+        var zu = rs && d.zu ? Number(d.zu) : 0;
+        if (zu) {
+          if (!stand.Anbruchkarton[zu]) throw new Error('Auf ' + platz + ' liegt kein Anbruchkarton mit ' + stueckText_(zu) + ' mehr.');
+          var sum = zu + rs, voll2 = sum >= pro, rest2 = voll2 ? sum - pro : sum;
+          zeile('Karton', pro, ks + (voll2 ? 1 : 0));
+          zeile('Anbruchkarton', zu, -1);
+          zeile('Anbruchkarton', rest2, rest2 ? 1 : 0);
+          var tz = [];
+          if (ks) tz.push(kartonText_(ks) + ' à ' + stueckText_(pro));
+          tz.push(voll2 ? 'Anbruchkarton mit ' + stueckText_(zu) + ' aufgefüllt zu 1 vollen Karton' + (rest2 ? ', ' + stueckText_(rest2) + ' als neuer Anbruchkarton' : '')
+            : stueckText_(rs) + ' zum Anbruchkarton mit ' + stueckText_(zu) + ' dazugelegt, jetzt ' + stueckText_(sum));
+          return { zeilen: zeilen, stueck: xs, text: stueckText_(xs) + ' (' + tz.join(' + ') + ')' };
+        }
         zeile('Karton', pro, ks);
         zeile('Anbruchkarton', rs, rs ? 1 : 0);
         var tt = [];
@@ -889,7 +994,11 @@
     return s;
   }
   function gesamtVon(nr) { var e = summen()[nr]; return e ? e.stueck : 0; }
-  function unterMin(a, ges) { return !!a && a.min != null && a.min > 0 && ges < a.min; }
+  // Rot ab dem Mindestbestand: genau erreicht zählt schon (Marcel, 26.12.)
+  function unterMin(a, ges) { return !!a && a.min != null && a.min > 0 && ges <= a.min; }
+  /** Farbe: genau auf dem Mindestbestand orange, darunter rot (Marcel, 26.12.). */
+  function minKl(a, ges) { return ges < a.min ? 'unterMin' : 'amMin'; }
+  function minWort(a, ges) { return ges < a.min ? 'Unter Mindestbestand' : 'Mindestbestand'; }
 
   function liegtAuf(code, a) { return eintragVon(code, a.nr).stueck > 0; }
   function platzFilterAktiv() { return !!(S.artikelZuerst && S.artikel); }
@@ -943,6 +1052,23 @@
       return platzFilterAktiv() && !passendePlaetze().length ? 'Artikel liegt noch nirgends – bitte zuerst den Lagerplatz wählen' : 'Keine Treffer';
     };
     feldArtikel.leerText = function () { return 'Keine Treffer. Neue Artikel werden unter „Neuer Artikel“ angelegt.'; };
+    feldPlatz.stern = { ist: function (p) { return istFav(p.code); }, um: function (p) { favUmschalten(p.code); } };
+  }
+
+  // ---------- Favoriten: eigene Lieblingsplätze, je angemeldeter Person auf diesem Handy ----------
+  function favSchluessel() { return SPEICHER + '.favoriten.' + (S.user ? S.user.name : ''); }
+  function favoriten() { try { return JSON.parse(localStorage.getItem(favSchluessel())) || []; } catch (e) { return []; } }
+  function favSpeichern(l) { try { localStorage.setItem(favSchluessel(), JSON.stringify(l)); } catch (e) {} }
+  function istFav(code) { return favoriten().indexOf(code) >= 0; }
+  function favUmschalten(code) {
+    var l = favoriten(), i = l.indexOf(code);
+    if (i >= 0) l.splice(i, 1); else l.push(code);
+    favSpeichern(l);
+    meldung(i >= 0 ? code + ' ist kein Favorit mehr' : '★ ' + code + ' steht jetzt ganz oben', true);
+  }
+  function favUmbenennen(alt, neu) {
+    var l = favoriten(), i = l.indexOf(alt);
+    if (i >= 0) { l[i] = neu; favSpeichern(l); }
   }
 
   // ---------- Buchen: Anzeige ----------
@@ -986,7 +1112,7 @@
       var info = '<b>Auf ' + esc(p.code) + ':</b> ' + esc(e.stueck ? bestandText(e) : 'noch nichts von diesem Artikel');
       var ges = gesamtVon(a.nr);
       info += '<br><span class="klein">Alle Regale zusammen: ' + esc(stueckText_(ges)) + (a.min ? ', Mindestbestand ' + esc(stueckText_(a.min)) : '') + ' · ' + esc(stueckText_(a.pro)) + ' pro Karton</span>';
-      if (unterMin(a, ges)) info += '<br><span class="unterMin">Unter Mindestbestand!</span>';
+      if (unterMin(a, ges)) info += '<br><span class="' + minKl(a, ges) + '">' + minWort(a, ges) + '! Meldung ans Büro</span>';
       $('aktBestand').innerHTML = info;
     }
     $('anbruchChips').innerHTML = chips;
@@ -1017,23 +1143,107 @@
   function buchen(aktion) {
     var plan = planFuer(aktion);
     if (plan.fehler || !S.platz || !S.artikel) { S.versuch = aktion; aktualisieren(); return; }
-    var frage = aktion === 'Anfangsbestand'
-      ? dialog('Anfangsbestand setzen?', S.artikel.name + ' auf ' + S.platz.code + ': ' + plan.text + '.', 'Was dort vorher von diesem Artikel eingetragen war, wird ersetzt.', 'Setzen', 'anf')
-      : Promise.resolve(true);
-    frage.then(function (ja) {
-      if (!ja) return;
+    // Ergebnis der Nachfrage: false = abgebrochen, sonst Zusatz für die Buchung (z. B. { zu: 100 })
+    var frage;
+    if (aktion === 'Anfangsbestand') {
+      frage = dialog('Anfangsbestand setzen?', frageAn('möchtest du den Anfangsbestand wirklich setzen?') + '\n' + S.artikel.name + ' auf ' + S.platz.code + ': ' + plan.text + '.',
+        'Was dort vorher von diesem Artikel eingetragen war, wird ersetzt.', 'Setzen', 'anf').then(function (ja) { return ja ? {} : false; });
+    } else if (aktion === 'Einlagern' && S.modus === 'stueck') frage = anbruchFrage();
+    else frage = Promise.resolve({});
+    frage.then(function (extra) {
+      if (!extra) return;
+      var a = S.artikel, vorher = gesamtVon(a.nr);
       S.busy = true; aktualisieren();
-      server('buchen', {
+      server('buchen', Object.assign({
         name: S.user.name, pin: S.user.pin, geraet: geraetId(), aktion: aktion,
-        platz: S.platz.code, artikel: S.artikel.nr, modus: S.modus, menge: mengeWert()
-      }).then(function (r) {
+        platz: S.platz.code, artikel: a.nr, modus: S.modus, menge: mengeWert()
+      }, extra)).then(function (r) {
         meldung('✓ ' + r.text, true);
         S.versuch = '';
         $('menge').value = S.modus === 'karton' ? 1 : '';
-        return ladeBestand();
+        return ladeBestand().then(function () {
+          // Gerade auf oder unter den Mindestbestand gefallen: nachfragen, ob das Büro eine E-Mail bekommt
+          if (a.min > 0 && vorher > a.min && gesamtVon(a.nr) <= a.min) setTimeout(function () { mailAnbieten(a); }, 600);
+        });
       }).catch(function (e) { meldung(e.message, false); })
         .then(function () { S.busy = false; aktualisieren(); });
     });
+  }
+
+  /** Einlagern in Stück mit Rest: liegt schon ein Anbruchkarton da, fragen, ob der Rest dazukommt. */
+  function anbruchFrage() {
+    var n = mengeWert(), pro = S.artikel.pro, rest = n % pro;
+    var e = eintragVon(S.platz.code, S.artikel.nr);
+    var groessen = e.anbruch.filter(function (je, i) { return e.anbruch.indexOf(je) === i; })
+      .sort(function (x, y) { return y - x; }).slice(0, 3);
+    if (!rest || !groessen.length) return Promise.resolve({});
+    var da = e.anbruch.length === 1 ? 'ein Anbruchkarton mit ' + stueckText_(e.anbruch[0])
+      : anbruchText_(e.anbruch.length) + ' (' + e.anbruch.map(tausend_).join(', ') + ' Stück)';
+    var voll = n >= pro ? kartonText_(Math.floor(n / pro)) + ' kommen als volle Kartons dazu. ' : '';
+    var wirdVoll = groessen.some(function (je) { return je + rest >= pro; });
+    var knoepfe = groessen.map(function (je) {
+      var sum = je + rest;
+      return { text: 'Zum Anbruchkarton mit ' + stueckText_(je) + ' dazulegen (' + (sum >= pro ? 'wird voll' : 'dann ' + stueckText_(sum)) + ')', wert: { zu: je }, klasse: 'dlgOk ein' };
+    });
+    knoepfe.push({ text: 'Neuer Anbruchkarton mit ' + stueckText_(rest), wert: {}, klasse: 'dlgOk' });
+    knoepfe.push({ text: 'Abbrechen', wert: false });
+    return dialogMehr({
+      titel: 'Anbruchkarton',
+      text: frageAn('auf ' + S.platz.code + ' liegt schon ' + da + ' ' + S.artikel.bez + '.') + '\n' + voll + 'Wohin kommen die ' + stueckText_(rest) + '?',
+      warnung: wirdVoll ? 'Wird der Karton beim Dazulegen voll, zählt er als voller Karton (' + stueckText_(pro) + '). Der Rest wird ein neuer Anbruchkarton.' : '',
+      knoepfe: knoepfe
+    });
+  }
+
+  // ---------- E-Mail ans Büro bei Mindestbestand ----------
+  function mailAnbieten(a) {
+    var ges = gesamtVon(a.nr);
+    dialog(minWort(a, ges), frageAn('„' + a.bez + '“ ' + (ges < a.min ? 'ist unter den Mindestbestand gefallen' : 'ist auf den Mindestbestand gefallen') + ': noch ' + stueckText_(ges) + ' von ' + stueckText_(a.min) + '.') +
+      '\nSoll eine E-Mail ans Büro gesendet werden?', '', 'Ja, Empfänger wählen', 'ein')
+      .then(function (ja) { if (ja) mailEmpfaenger(a); });
+  }
+  function mailEmpfaenger(a) {
+    var namen = S.stamm.buero || [];
+    if (!namen.length) { meldung('In der Tabelle sind noch keine Büro-Empfänger eingetragen (Blatt „E-Mail Büro“).', false); return; }
+    dialogMehr({
+      titel: 'E-Mail ans Büro: ' + a.bez,
+      text: frageAn('wer soll die E-Mail bekommen? Du kannst auch mehrere ankreuzen.'),
+      auswahl: namen,
+      knoepfe: [{ text: 'Abbrechen', wert: false }, { text: 'E-Mail senden', wert: 'auswahl', klasse: 'dlgOk ein' }]
+    }).then(function (wahl) {
+      if (!wahl || !wahl.length) return;
+      server('mailBuero', { name: S.user.name, pin: S.user.pin, artikel: a.nr, empfaenger: wahl })
+        .then(function (r) {
+          meldung('✓ ' + r.text, true);
+          if (r.vorschau) dialogMehr({ titel: 'Demo: so sieht die E-Mail aus', text: r.hinweis, html: r.vorschau, knoepfe: [{ text: 'OK', wert: true, klasse: 'dlgOk' }] });
+        })
+        .catch(function (e) { meldung(e.message, false); });
+    });
+  }
+
+  /** Inhalt der E-Mail ans Büro (gleich wie in apps-script/Code.gs). d = { bez, nummer, gesamt, min, plaetze: [{ platz, stueck }], wer, datum, zeit } */
+  function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + (d.gesamt < d.min ? ' unter Mindestbestand' : ' auf Mindestbestand'); }
+  function mailHtml_(d) {
+    function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function zeile(k, v, stil) {
+      return '<tr><td style="padding:6px 16px 6px 0;color:#555;vertical-align:top">' + k + '</td><td style="padding:6px 0;' + (stil || '') + '">' + v + '</td></tr>';
+    }
+    var orte = d.plaetze.length ? d.plaetze.map(function (p) { return e(p.platz) + ': ' + e(stueckText_(p.stueck)); }).join('<br>') : 'nirgends mehr';
+    return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4;color:#222;max-width:560px">' +
+      '<div style="background:#fff3cd;border:2px solid #c49b2d;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-weight:bold">' +
+      'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.</div>' +
+      '<p style="margin:0 0 8px">Hallo,</p>' +
+      '<p style="margin:0 0 2px">im Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'ist ein Artikel auf den Mindestbestand gefallen') + ':</p>' +
+      '<p style="margin:0 0 12px;color:#555">Stand: ' + e(d.datum) + '</p>' +
+      '<table style="border-collapse:collapse;margin:0 0 16px">' +
+      zeile('Artikel', '<b>' + e(d.bez) + '</b>') +
+      zeile('Artikelnummer', e(d.nummer || '–')) +
+      zeile('Bestand gesamt', e(stueckText_(d.gesamt)), 'color:' + (d.gesamt < d.min ? '#c62828' : '#e67e00') + ';font-weight:bold') +
+      zeile('Mindestbestand', e(stueckText_(d.min))) +
+      zeile('Es fehlen', e(stueckText_(Math.max(0, d.min - d.gesamt))), 'font-weight:bold') +
+      zeile('Lagerplatz', orte) +
+      '</table>' +
+      '<p style="margin:0;color:#555">Gemeldet von ' + e(d.wer) + ' am ' + e(d.datum) + ' um ' + e(d.zeit) + ' Uhr</p></div>';
   }
 
   // ---------- Bestand ----------
@@ -1069,16 +1279,18 @@
       var orte = e.plaetze.sort(function (x, y) { return x.platz.localeCompare(y.platz, 'de', { numeric: true }); })
         .map(function (p) { return p.platz + ': ' + tausend_(p.stueck); }).join(' · ');
       return '<tr><td>' + esc(e.name) + (orte ? '<br><span class="klein">' + esc(orte) + '</span>' : '') +
-        (rot ? '<br><span class="unterMin">Unter Mindestbestand (' + esc(stueckText_(a.min)) + ')</span>' : '') +
-        '</td><td class="zahl"><b' + (rot ? ' class="unterMin"' : '') + '>' + esc(stueckText_(e.stueck)) + '</b></td></tr>';
+        (rot ? '<br><span class="' + minKl(a, e.stueck) + '">' + minWort(a, e.stueck) + ' (' + esc(stueckText_(a.min)) + ') – Meldung ans Büro</span>' : '') +
+        '</td><td class="zahl"><b' + (rot ? ' class="' + minKl(a, e.stueck) + '"' : '') + '>' + esc(stueckText_(e.stueck)) + '</b></td></tr>';
     }).join('') + '</table></details>';
   }
 
   function zeigeMinWarnung() {
     var s = summen();
     var l = S.stamm.artikel.filter(function (a) { return unterMin(a, s[a.nr] ? s[a.nr].stueck : 0); });
-    $('minWarnung').innerHTML = l.length ? '<div class="warnbox minBox"><b>Unter Mindestbestand:</b><br>' + l.map(function (a) {
-      return esc(a.name) + ': ' + esc(stueckText_(s[a.nr] ? s[a.nr].stueck : 0)) + ' von ' + esc(stueckText_(a.min));
+    $('minWarnung').innerHTML = l.length ? '<div class="warnbox minBox"><b>Mindestbestand – Meldung ans Büro:</b><br>' + l.map(function (a) {
+      var g = s[a.nr] ? s[a.nr].stueck : 0;
+      return '<span class="' + minKl(a, g) + '">' + esc(a.name) + ': ' + esc(stueckText_(g)) + ' von ' + esc(stueckText_(a.min)) + ' (' + minWort(a, g) + ')</span>' +
+        '<br><button type="button" class="mailBtn" data-nr="' + esc(a.nr) + '">✉ E-Mail ans Büro</button>';
     }).join('<br>') + '</div>' : '';
   }
 
@@ -1090,8 +1302,9 @@
     S.bestand.forEach(function (b) {
       if (!plaetze.some(function (p) { return p.code === b.platz; })) plaetze.push({ code: b.platz, name: '' });
     });
-    plaetze = plaetze.map(function (p) { return { p: p, r: trefferRang(p.code.toLowerCase(), q) }; })
-      .sort(function (a, b) { return a.r - b.r; }).map(function (x) { return x.p; });
+    // Eigene Favoriten (Stern beim Buchen) stehen auch hier ganz oben
+    plaetze = plaetze.map(function (p) { return { p: p, r: trefferRang(p.code.toLowerCase(), q), f: istFav(p.code) ? 0 : 1 }; })
+      .sort(function (a, b) { return a.r - b.r || a.f - b.f; }).map(function (x) { return x.p; });
     var html = '', treffer = 0;
     plaetze.forEach(function (p) {
       var alle = S.bestand.filter(function (b) { return b.platz === p.code; });
@@ -1101,17 +1314,21 @@
       var zeilen = alle.filter(function (b) { return kopf || (b.nr + ' ' + b.name).toLowerCase().indexOf(q) >= 0; });
       if (!kopf && !zeilen.length) return;
       treffer++;
-      html += '<div class="platzKasten' + (q && p.code.toLowerCase() === q ? ' genau' : '') + '"><table><tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + esc(mitName(p)) + '</td></tr>';
+      html += '<div class="platzKasten' + (q && p.code.toLowerCase() === q ? ' genau' : '') + '"><table><tr class="gruppe tippbar" data-platz="' + esc(p.code) + '"><td colspan="2">' + (istFav(p.code) ? '<span class="amMin">★</span> ' : '') + esc(mitName(p)) + '</td></tr>';
       if (!zeilen.length) {
         html += '<tr class="tippbar" data-platz="' + esc(p.code) + '"><td class="klein" colspan="2">frei, nichts eingelagert</td></tr></table></div>';
         return;
       }
+      var ges = summen();
       zeilen.forEach(function (b) {
+        // Artikel unter dem Mindestbestand (alle Regale zusammen): Zahl auch hier rot
+        var ba = artikelVon(b.nr), bg = ges[b.nr] ? ges[b.nr].stueck : 0, rot = unterMin(ba, bg);
         var t = [];
         b.kartons.forEach(function (k) { t.push(kartonText_(k.n) + ' à ' + tausend_(k.je)); });
         if (b.anbruch.length) t.push(anbruchText_(b.anbruch.length) + ' (' + b.anbruch.map(tausend_).join(', ') + ')');
-        html += '<tr class="tippbar" data-platz="' + esc(p.code) + '" data-nr="' + esc(b.nr) + '"><td>' + esc(b.name) + '<br><span class="klein">' + esc(t.join(', ')) + '</span></td>' +
-          '<td class="zahl"><b>' + esc(stueckText_(b.stueck)) + '</b></td></tr>';
+        html += '<tr class="tippbar" data-platz="' + esc(p.code) + '" data-nr="' + esc(b.nr) + '"><td>' + esc(b.name) + '<br><span class="klein">' + esc(t.join(', ')) + '</span>' +
+          (rot ? '<br><span class="' + minKl(ba, bg) + '">' + minWort(ba, bg) + '</span>' : '') +
+          '</td><td class="zahl"><b' + (rot ? ' class="' + minKl(ba, bg) + '"' : '') + '>' + esc(stueckText_(b.stueck)) + '</b></td></tr>';
       });
       html += '</table></div>';
     });
@@ -1162,7 +1379,7 @@
   }
 
   function stornoFrage(r) {
-    var text = r.aktion + ' ' + artText(r) + ': ' + r.text + ' auf ' + r.platz + ' vom ' + r.zeit + ' (' + r.wer + ') wird rückgängig gemacht.';
+    var text = frageAn('möchtest du diese Buchung wirklich stornieren?') + '\n' + r.aktion + ' ' + artText(r) + ': ' + r.text + ' auf ' + r.platz + ' vom ' + r.zeit + ' (' + r.wer + ') wird rückgängig gemacht.';
     dialog('Buchung stornieren?', text, 'Es wird eine Gegenbuchung gespeichert. Die ursprüngliche Buchung bleibt sichtbar und wird als storniert markiert.', 'Stornieren', 'aus')
       .then(function (ja) {
         if (!ja) return;
@@ -1222,7 +1439,7 @@
       var ges = s[a.nr] ? s[a.nr].stueck : 0, rot = unterMin(a, ges);
       return '<tr class="tippbar" data-nr="' + esc(a.nr) + '"><td><b>' + esc(a.bez) + '</b>' + (a.nummer ? ' <span class="klein">' + esc(a.nummer) + '</span>' : '') +
         '<br><span class="klein">' + esc(stueckText_(a.pro)) + ' pro Karton' + (a.min ? ' · Mindestbestand ' + esc(stueckText_(a.min)) : '') + '</span></td>' +
-        '<td class="zahl"><span' + (rot ? ' class="unterMin"' : '') + '>' + esc(stueckText_(ges)) + '</span></td></tr>';
+        '<td class="zahl"><span' + (rot ? ' class="' + minKl(a, ges) + '"' : '') + '>' + esc(stueckText_(ges)) + '</span></td></tr>';
     }).join('') + '</table><p class="klein">Zum Ändern antippen.</p>' : '<p class="klein">' + (S.stamm.artikel.length ? 'Keine Treffer' : 'Noch keine Artikel angelegt.') + '</p>';
   }
 
@@ -1230,8 +1447,14 @@
     if ($('btnArt').disabled) return;
     var e = artEingabe(), alt = S.artAlt;
     var frage = Promise.resolve(true);
-    if (alt && (e.nummer || e.bez) !== alt.nr) {
-      frage = dialog('Artikel ändern?', 'Aus „' + alt.name + '“ wird „' + e.bez + (e.nummer ? ' · ' + e.nummer : '') + '“.', 'Bestand und Verlauf werden mit umgeschrieben.', 'Ändern', '');
+    if (alt) {
+      var was = [];
+      if (e.bez !== alt.bez || e.nummer !== alt.nummer) was.push('Neu: „' + e.bez + (e.nummer ? ' · ' + e.nummer : '') + '“');
+      if (e.pro !== alt.pro) was.push('Stück pro Karton: ' + tausend_(alt.pro) + ' → ' + tausend_(e.pro));
+      var minAlt = alt.min == null ? '' : alt.min;
+      if (e.min !== minAlt) was.push('Mindestbestand: ' + (minAlt === '' ? 'keiner' : tausend_(minAlt)) + ' → ' + (e.min === '' ? 'keiner' : tausend_(e.min)));
+      frage = dialog('Artikel ändern?', frageAn('möchtest du den Artikel „' + alt.name + '“ wirklich ändern?') + (was.length ? '\n' + was.join('\n') : ''),
+        (e.nummer || e.bez) !== alt.nr ? 'Bestand und Verlauf werden mit umgeschrieben.' : '', 'Ändern', '');
     }
     frage.then(function (ja) {
       if (!ja) return;
@@ -1266,7 +1489,7 @@
     var code = $('ortCode').value.trim(), bez = $('ortBez').value.trim();
     var alt = S.ortAlt;
     var doppelt = !!code && S.stamm.plaetze.some(function (p) { return p !== alt && p.code.toLowerCase() === code.toLowerCase(); });
-    $('ortHinweis').textContent = doppelt ? code + ' gibt es schon. ' + (alt ? 'Bitte einen anderen Namen nehmen.' : 'Zum Ändern unten in der Liste antippen.') : '';
+    $('ortHinweis').textContent = doppelt ? code + ' gibt es schon. ' + (alt ? 'Bitte einen anderen Namen nehmen.' : 'Zum Ändern unten in der Liste bei ' + code + ' auf „Ändern“ tippen.') : '';
     zeigen($('ortHinweis'), doppelt);
     $('ortVorschau').textContent = code && bez ? 'So steht es in der App: ' + mitName({ code: code, name: bez }) : 'Steht später in Klammern hinter dem Platz.';
     $('ortCode').classList.toggle('fehlt', doppelt || (!code && rotAb('ortCode', S.ortVersuch)));
@@ -1279,8 +1502,9 @@
     var l = S.stamm.plaetze.filter(function (p) { return mitName(p).toLowerCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return a.code.localeCompare(b.code, 'de', { numeric: true }); });
     $('ortListe').innerHTML = l.length ? '<table>' + l.map(function (p) {
-      return '<tr class="tippbar" data-code="' + esc(p.code) + '"><td><b>' + esc(mitName(p)) + '</b><br><span class="klein">' + esc(belegtText(p.code)) + '</span></td></tr>';
-    }).join('') + '</table><p class="klein">Zum Ändern antippen.</p>' : '<p class="klein">Keine Treffer</p>';
+      return '<tr><td><b>' + esc(mitName(p)) + '</b><br><span class="klein">' + esc(belegtText(p.code)) + '</span></td>' +
+        '<td class="zahl"><button type="button" class="aendernBtn" data-code="' + esc(p.code) + '">Ändern</button></td></tr>';
+    }).join('') + '</table><p class="klein">Zum Ändern bewusst auf „Ändern“ tippen.</p>' : '<p class="klein">Keine Treffer</p>';
   }
 
   function ortSpeichern() {
@@ -1289,14 +1513,18 @@
     var frage = Promise.resolve(true);
     if (alt) {
       var liegt = belegtText(alt.code);
-      frage = dialog('Lagerort ändern?', 'Möchtest du den Lagerort „' + mitName(alt) + '“ wirklich in „' + mitName(neu) + '“ ändern?',
+      frage = dialog('Lagerort ändern?', frageAn('möchtest du den Lagerort „' + mitName(alt) + '“ wirklich in „' + mitName(neu) + '“ ändern?'),
         neu.code !== alt.code ? (liegt === 'frei' ? 'Der Verlauf steht' : 'Dort liegt: ' + liegt + '. Bestand und Verlauf stehen') + ' danach unter ' + neu.code + '.' : '', 'Ändern', '');
     }
     frage.then(function (ja) {
       if (!ja) return;
       S.busy = true; $('btnOrt').disabled = true;
       server('anlegen', { name: S.user.name, pin: S.user.pin, typ: 'Lagerplatz', alt: alt ? alt.code : '', code: neu.code, bezeichnung: neu.name })
-        .then(function (r) { meldung('✓ ' + r.text, true); ortLeeren(); return stammNeu().then(ladeBestand); })
+        .then(function (r) {
+          meldung('✓ ' + r.text, true);
+          if (alt && alt.code !== neu.code) favUmbenennen(alt.code, neu.code);
+          ortLeeren(); return stammNeu().then(ladeBestand);
+        })
         .catch(function (e) { meldung(e.message, false); })
         .then(function () { S.busy = false; ortPruefen(); zeigeOrte(); });
     });
@@ -1315,7 +1543,8 @@
   // ---------- Demo (läuft nur im Browser, rechnet wie der Server) ----------
   var DEMO = (function () {
     var plaetze = [];
-    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RK' + i, name: 'Regal Kleinteile ' + i });
+    for (var i = 1; i <= 50; i++) plaetze.push({ code: 'RFK' + i, name: '' });
+    ['Waage: auf dem Tisch', 'Waage: unter dem Tisch', 'Waage: neben der Waage'].forEach(function (c) { plaetze.push({ code: c, name: '' }); });
     var artikel = [
       { nr: '90003578361', nummer: '90003578361', bez: 'Haltekörper', pro: 500, min: 3000 },
       { nr: '90003578412', nummer: '90003578412', bez: 'Riegel', pro: 250, min: 1000 },
@@ -1349,13 +1578,26 @@
       return p;
     }
     // Beispielbestand
-    buche('Einlagern', 'RK5', '90003578361', { modus: 'karton', menge: 5 });
-    buche('Einlagern', 'RK5', '90003578412', { modus: 'karton', menge: 3 });
-    buche('Einlagern', 'RK12', '90003578361', { modus: 'karton', menge: 2 });
-    buche('Auslagern', 'RK12', '90003578361', { modus: 'stueck', menge: 200 });
-    buche('Einlagern', 'RK7', '90003590213', { modus: 'stueck', menge: 300 });
+    buche('Einlagern', 'RFK5', '90003578361', { modus: 'karton', menge: 5 });
+    buche('Einlagern', 'RFK5', '90003578412', { modus: 'karton', menge: 3 });
+    buche('Einlagern', 'RFK12', '90003578361', { modus: 'karton', menge: 2 });
+    buche('Auslagern', 'RFK12', '90003578361', { modus: 'stueck', menge: 200 });
+    buche('Einlagern', 'RFK7', '90003590213', { modus: 'stueck', menge: 300 });
+    buche('Einlagern', 'RFK5', '90003578412', { modus: 'stueck', menge: 100 });
+    // Büro-Empfänger: in der echten App aus dem Blatt „E-Mail Büro“ (Adressen nur dort, nie hier im Code)
+    var buero = ['Empfänger 1 (Beispiel)', 'Empfänger 2 (Beispiel)', 'Empfänger 3 (Beispiel)', 'Empfänger 4 (Beispiel)'];
     return {
-      getStammdaten: function () { return { plaetze: plaetze, artikel: artikel.map(function (a) { return Object.assign({}, a); }), mitarbeiter: ['Demo'] }; },
+      getStammdaten: function () { return { plaetze: plaetze, artikel: artikel.map(function (a) { return Object.assign({}, a); }), mitarbeiter: ['Demo'], buero: buero.slice() }; },
+      mailBuero: function (d) {
+        var a = art(d.artikel), m = map(), orte = {}, ges = 0;
+        Object.keys(m).forEach(function (k) { var t = k.split('|'); if (t[1] !== a.nr || m[k] <= 0) return; var n = Number(t[3]) * m[k]; ges += n; orte[t[0]] = (orte[t[0]] || 0) + n; });
+        var jetzt = new Date();
+        var md = { bez: a.bez, nummer: a.nummer, gesamt: ges, min: a.min, wer: 'Demo', datum: jetzt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), zeit: jetzt.toLocaleTimeString('de-DE').slice(0, 5),
+          plaetze: Object.keys(orte).sort(function (x, y) { return x.localeCompare(y, 'de', { numeric: true }); }).map(function (p) { return { platz: p, stueck: orte[p] }; }) };
+        return { ok: true, text: 'Demo: keine echte E-Mail verschickt',
+          hinweis: 'In der echten App ginge sie jetzt an: ' + d.empfaenger.join(', ') + '. Absender: Kleinteilelager.',
+          vorschau: '<div style="font-family:Arial,sans-serif;font-size:14px;color:#555;margin-bottom:10px">Betreff: <b style="color:#222">' + esc(mailBetreff_(md)) + '</b></div>' + mailHtml_(md) };
+      },
       login: function () { return { name: 'Demo', darfAnfangsbestand: true, darfStammdaten: true, darfArtikel: true, darfEinlagern: true, darfAuslagern: true, admin: true }; },
       getBestand: function () {
         var m = map(), l = {};
@@ -1481,8 +1723,6 @@
     $('abmelden').addEventListener('click', function () {
       localStorage.removeItem(SPEICHER + '.user'); S.user = null; zeigeLogin();
     });
-    $('dlgOk').addEventListener('click', function () { dialogZu(true); });
-    $('dlgAb').addEventListener('click', function () { dialogZu(false); });
     waechterAn();
     document.addEventListener('pointerup', waechterAn);
     $('minus').addEventListener('click', function () { $('menge').value = Math.max(S.modus === 'karton' ? 1 : 0, (parseInt($('menge').value, 10) || 1) - 1); aktualisieren(); });
@@ -1523,6 +1763,11 @@
       var tr = e.target.closest('tr.tippbar');
       if (tr) zumBuchen(tr.dataset.platz, tr.dataset.nr);
     });
+    $('minWarnung').addEventListener('click', function (e) {
+      var b = e.target.closest('.mailBtn');
+      var a = b && artikelVon(b.dataset.nr);
+      if (a) mailEmpfaenger(a);
+    });
     $('verlaufWer').addEventListener('change', ladeVerlauf);
     $('verlaufListe').addEventListener('click', function (e) {
       var b = e.target.closest('.stornoBtn');
@@ -1546,9 +1791,10 @@
     $('btnOrt').addEventListener('click', ortSpeichern);
     $('ortAbbruch').addEventListener('click', function () { ortLeeren(); });
     $('ortSuche').addEventListener('input', zeigeOrte);
+    // Nur der Knopf „Ändern“ öffnet das Formular, Antippen der Zeile tut nichts
     $('ortListe').addEventListener('click', function (e) {
-      var tr = e.target.closest('tr.tippbar');
-      var p = tr && S.stamm.plaetze.filter(function (x) { return x.code === tr.dataset.code; })[0];
+      var b = e.target.closest('.aendernBtn');
+      var p = b && S.stamm.plaetze.filter(function (x) { return x.code === b.dataset.code; })[0];
       if (p && !S.busy) { ortLeeren(p); window.scrollTo(0, 0); }
     });
     grauerKnopf('tab-lagerort', 'btnOrt', function () { S.ortVersuch = true; ortPruefen(); });

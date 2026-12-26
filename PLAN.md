@@ -1,6 +1,6 @@
 # Kleinteile Lager App Meffle – Plan und Stand
 
-Stand: 25.12.2026, Version 2.4 (Versionen zählen weiter 2.2, 2.3 …)
+Stand: 26.12.2026, Version 2.5 (Versionen zählen weiter 2.2, 2.3 …)
 
 Die App ist aus der Lager-App Meffle (Materiallager, Version 2.12) entstanden und jetzt auf das
 Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lager-app-meffle`.
@@ -16,7 +16,7 @@ Kleinteilelager umgebaut. Die Materiallager-App bleibt unverändert im Repo `lag
 
 ## So funktioniert das Kleinteilelager (ab Version 2.0)
 
-- **Lagerplätze**: Regalplätze RK1 bis RK50 (Regal Kleinteile). Auf einem Platz liegen mehrere Artikel gemischt.
+- **Lagerplätze**: Regalplätze RFK1 bis RFK50 (Regalfach Kleinteile). Auf einem Platz liegen mehrere Artikel gemischt.
 - **Artikel**: Bezeichnung und Artikelnummer (beides Pflicht), „Stück pro Karton / Verpackungseinheit“, Mindestbestand (freiwillig).
   Die Suche findet beides, Bezeichnung und Nummer.
 - **Buchen** in Kartons oder Stück:
