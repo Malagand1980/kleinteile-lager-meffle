@@ -993,7 +993,9 @@
     return s;
   }
   function gesamtVon(nr) { var e = summen()[nr]; return e ? e.stueck : 0; }
-  function unterMin(a, ges) { return !!a && a.min != null && a.min > 0 && ges < a.min; }
+  // Rot ab dem Mindestbestand: genau erreicht zählt schon (Marcel, 26.12.)
+  function unterMin(a, ges) { return !!a && a.min != null && a.min > 0 && ges <= a.min; }
+  function minWort(a, ges) { return ges < a.min ? 'Unter Mindestbestand' : 'Mindestbestand erreicht'; }
 
   function liegtAuf(code, a) { return eintragVon(code, a.nr).stueck > 0; }
   function platzFilterAktiv() { return !!(S.artikelZuerst && S.artikel); }
@@ -1107,7 +1109,7 @@
       var info = '<b>Auf ' + esc(p.code) + ':</b> ' + esc(e.stueck ? bestandText(e) : 'noch nichts von diesem Artikel');
       var ges = gesamtVon(a.nr);
       info += '<br><span class="klein">Alle Regale zusammen: ' + esc(stueckText_(ges)) + (a.min ? ', Mindestbestand ' + esc(stueckText_(a.min)) : '') + ' · ' + esc(stueckText_(a.pro)) + ' pro Karton</span>';
-      if (unterMin(a, ges)) info += '<br><span class="unterMin">Unter Mindestbestand! Meldung ans Büro</span>';
+      if (unterMin(a, ges)) info += '<br><span class="unterMin">' + minWort(a, ges) + '! Meldung ans Büro</span>';
       $('aktBestand').innerHTML = info;
     }
     $('anbruchChips').innerHTML = chips;
@@ -1157,8 +1159,8 @@
         S.versuch = '';
         $('menge').value = S.modus === 'karton' ? 1 : '';
         return ladeBestand().then(function () {
-          // Gerade unter den Mindestbestand gefallen: nachfragen, ob das Büro eine E-Mail bekommt
-          if (a.min > 0 && vorher >= a.min && gesamtVon(a.nr) < a.min) setTimeout(function () { mailAnbieten(a); }, 600);
+          // Gerade auf oder unter den Mindestbestand gefallen: nachfragen, ob das Büro eine E-Mail bekommt
+          if (a.min > 0 && vorher > a.min && gesamtVon(a.nr) <= a.min) setTimeout(function () { mailAnbieten(a); }, 600);
         });
       }).catch(function (e) { meldung(e.message, false); })
         .then(function () { S.busy = false; aktualisieren(); });
@@ -1193,7 +1195,7 @@
   // ---------- E-Mail ans Büro bei Mindestbestand ----------
   function mailAnbieten(a) {
     var ges = gesamtVon(a.nr);
-    dialog('Unter Mindestbestand', frageAn('„' + a.bez + '“ ist unter den Mindestbestand gefallen: noch ' + stueckText_(ges) + ' von ' + stueckText_(a.min) + '.') +
+    dialog(minWort(a, ges), frageAn('„' + a.bez + '“ ' + (ges < a.min ? 'ist unter den Mindestbestand gefallen' : 'hat den Mindestbestand erreicht') + ': noch ' + stueckText_(ges) + ' von ' + stueckText_(a.min) + '.') +
       '\nSoll eine E-Mail ans Büro gesendet werden?', '', 'Ja, Empfänger wählen', 'ein')
       .then(function (ja) { if (ja) mailEmpfaenger(a); });
   }
@@ -1217,7 +1219,7 @@
   }
 
   /** Inhalt der E-Mail ans Büro (gleich wie in apps-script/Code.gs). d = { bez, nummer, gesamt, min, plaetze: [{ platz, stueck }], wer, datum, zeit } */
-  function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + ' unter Mindestbestand'; }
+  function mailBetreff_(d) { return 'Kleinteilelager: ' + d.bez + (d.gesamt < d.min ? ' unter Mindestbestand' : ' hat Mindestbestand erreicht'); }
   function mailHtml_(d) {
     function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function zeile(k, v, stil) {
@@ -1228,7 +1230,7 @@
       '<div style="background:#fff3cd;border:2px solid #c49b2d;border-radius:6px;padding:10px 12px;margin:0 0 16px;font-weight:bold">' +
       'Bitte auf diese E-Mail nicht antworten. Rückfragen bitte ausschließlich über 3CX, Telefon Kurzwahl 36.</div>' +
       '<p style="margin:0 0 8px">Hallo,</p>' +
-      '<p style="margin:0 0 2px">im Kleinteilelager ist ein Artikel unter den Mindestbestand gefallen:</p>' +
+      '<p style="margin:0 0 2px">im Kleinteilelager ' + (d.gesamt < d.min ? 'ist ein Artikel unter den Mindestbestand gefallen' : 'hat ein Artikel den Mindestbestand erreicht') + ':</p>' +
       '<p style="margin:0 0 12px;color:#555">Stand: ' + e(d.datum) + '</p>' +
       '<table style="border-collapse:collapse;margin:0 0 16px">' +
       zeile('Artikel', '<b>' + e(d.bez) + '</b>') +
@@ -1274,7 +1276,7 @@
       var orte = e.plaetze.sort(function (x, y) { return x.platz.localeCompare(y.platz, 'de', { numeric: true }); })
         .map(function (p) { return p.platz + ': ' + tausend_(p.stueck); }).join(' · ');
       return '<tr><td>' + esc(e.name) + (orte ? '<br><span class="klein">' + esc(orte) + '</span>' : '') +
-        (rot ? '<br><span class="unterMin">Unter Mindestbestand (' + esc(stueckText_(a.min)) + ') – Meldung ans Büro</span>' : '') +
+        (rot ? '<br><span class="unterMin">' + minWort(a, e.stueck) + ' (' + esc(stueckText_(a.min)) + ') – Meldung ans Büro</span>' : '') +
         '</td><td class="zahl"><b' + (rot ? ' class="unterMin"' : '') + '>' + esc(stueckText_(e.stueck)) + '</b></td></tr>';
     }).join('') + '</table></details>';
   }
@@ -1282,7 +1284,7 @@
   function zeigeMinWarnung() {
     var s = summen();
     var l = S.stamm.artikel.filter(function (a) { return unterMin(a, s[a.nr] ? s[a.nr].stueck : 0); });
-    $('minWarnung').innerHTML = l.length ? '<div class="warnbox minBox"><b>Unter Mindestbestand – Meldung ans Büro:</b><br>' + l.map(function (a) {
+    $('minWarnung').innerHTML = l.length ? '<div class="warnbox minBox"><b>Mindestbestand erreicht – Meldung ans Büro:</b><br>' + l.map(function (a) {
       return esc(a.name) + ': ' + esc(stueckText_(s[a.nr] ? s[a.nr].stueck : 0)) + ' von ' + esc(stueckText_(a.min)) +
         '<br><button type="button" class="mailBtn" data-nr="' + esc(a.nr) + '">✉ E-Mail ans Büro</button>';
     }).join('<br>') + '</div>' : '';
@@ -1315,12 +1317,12 @@
       var ges = summen();
       zeilen.forEach(function (b) {
         // Artikel unter dem Mindestbestand (alle Regale zusammen): Zahl auch hier rot
-        var rot = unterMin(artikelVon(b.nr), ges[b.nr] ? ges[b.nr].stueck : 0);
+        var ba = artikelVon(b.nr), bg = ges[b.nr] ? ges[b.nr].stueck : 0, rot = unterMin(ba, bg);
         var t = [];
         b.kartons.forEach(function (k) { t.push(kartonText_(k.n) + ' à ' + tausend_(k.je)); });
         if (b.anbruch.length) t.push(anbruchText_(b.anbruch.length) + ' (' + b.anbruch.map(tausend_).join(', ') + ')');
         html += '<tr class="tippbar" data-platz="' + esc(p.code) + '" data-nr="' + esc(b.nr) + '"><td>' + esc(b.name) + '<br><span class="klein">' + esc(t.join(', ')) + '</span>' +
-          (rot ? '<br><span class="unterMin">Unter Mindestbestand</span>' : '') +
+          (rot ? '<br><span class="unterMin">' + minWort(ba, bg) + '</span>' : '') +
           '</td><td class="zahl"><b' + (rot ? ' class="unterMin"' : '') + '>' + esc(stueckText_(b.stueck)) + '</b></td></tr>';
       });
       html += '</table></div>';
